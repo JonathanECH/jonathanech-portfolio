@@ -21,7 +21,7 @@ export function useClipboard(resetDelay = 2000) {
   let timeout: ReturnType<typeof setTimeout> | null = null
 
   async function copy(text: string, key = text): Promise<boolean> {
-    let copied = false
+    let copied: boolean
 
     try {
       if (navigator.clipboard?.writeText) {
