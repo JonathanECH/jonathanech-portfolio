@@ -38,6 +38,9 @@ import {
 import { buildSitemap, buildSitemapEntries, renderSitemap } from '@/seo/sitemap'
 
 const firstProject = projects[0]
+if (!firstProject) {
+  throw new Error('Expected at least one project in portfolio data')
+}
 
 /** Reads the frame dimensions from a JPEG's Start Of Frame marker. */
 function readJpegSize(buffer: Buffer): { width: number; height: number } {
@@ -50,7 +53,12 @@ function readJpegSize(buffer: Buffer): { width: number; height: number } {
     }
 
     const marker = buffer[offset + 1]
-    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+    if (
+      marker !== undefined &&
+      marker >= 0xc0 &&
+      marker <= 0xcf &&
+      ![0xc4, 0xc8, 0xcc].includes(marker)
+    ) {
       return {
         width: buffer.readUInt16BE(offset + 7),
         height: buffer.readUInt16BE(offset + 5),
@@ -155,7 +163,7 @@ describe('JSON-LD builders', () => {
     expect(node['@type']).toBe('ItemList')
     expect(node.numberOfItems).toBe(projects.length)
     expect(node.itemListElement).toHaveLength(projects.length)
-    expect((node.itemListElement as { url: string }[])[0].url).toBe(projectUrl(firstProject.slug))
+    expect((node.itemListElement as { url: string }[])[0]?.url).toBe(projectUrl(firstProject.slug))
   })
 
   it('exposes only valid CreativeWork properties', () => {
@@ -193,9 +201,9 @@ describe('JSON-LD builders', () => {
     const items = node.itemListElement as { position: number; name: string; item: string }[]
 
     expect(items.map((item) => item.position)).toEqual([1, 2, 3])
-    expect(items[0].name).toBe('Home')
-    expect(items[0].item).toBe(homeUrl('en'))
-    expect(items[2].item).toBe(projectUrl(firstProject.slug, 'en'))
+    expect(items[0]?.name).toBe('Home')
+    expect(items[0]?.item).toBe(homeUrl('en'))
+    expect(items[2]?.item).toBe(projectUrl(firstProject.slug, 'en'))
   })
 
   it('composes one schema.org graph for home and project routes', () => {
@@ -265,7 +273,7 @@ describe('sitemap generation', () => {
       ]),
     ])
     expect(entries.every((entry) => Boolean(entry.lastmod && realDates.has(entry.lastmod)))).toBe(true)
-    expect(entries[0].alternates).toEqual([
+    expect(entries[0]?.alternates).toEqual([
       { hreflang: 'es', href: homeUrl('es') },
       { hreflang: 'en', href: homeUrl('en') },
       { hreflang: 'x-default', href: homeUrl('es') },
@@ -329,9 +337,7 @@ describe('meta descriptions', () => {
   })
 
   it('keeps the full case summary in JSON-LD while the meta snippet stays short', () => {
-    const project = projects[0]
-
-    expect(project.metaDescription).not.toBe(project.summary)
-    expect(buildProjectJsonLd(project, 'es').description).toBe(project.summary)
+    expect(firstProject.metaDescription).not.toBe(firstProject.summary)
+    expect(buildProjectJsonLd(firstProject, 'es').description).toBe(firstProject.summary)
   })
 })

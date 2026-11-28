@@ -28,20 +28,19 @@ function keyframes(name: string): string {
 }
 
 function relativeLuminance(hex: string): number {
-  const channels = hex
+  const [r = 0, g = 0, b = 0] = hex
     .slice(1)
     .match(/../g)!
     .map((value) => parseInt(value, 16) / 255)
     .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
 
-  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 function contrastRatio(foreground: string, background: string): number {
-  const [lighter, darker] = [relativeLuminance(foreground), relativeLuminance(background)].sort(
-    (a, b) => b - a,
-  )
-  return (lighter + 0.05) / (darker + 0.05)
+  const l1 = relativeLuminance(foreground)
+  const l2 = relativeLuminance(background)
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
 }
 
 describe('christmas theme tokens', () => {
