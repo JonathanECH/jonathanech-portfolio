@@ -1,0 +1,11 @@
+dist
+coverage
+.vite-ssg-temp
+pnpm-lock.yaml
+worker/pnpm-lock.yaml
+worker/.wrangler
+public
+docs
+*.md
+# The inline pre-paint script is pinned by a SHA-256 hash in the CSP (vercel.json).
+index.html

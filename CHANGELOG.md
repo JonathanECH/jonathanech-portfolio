@@ -7,6 +7,25 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-11-28
+
+### Added
+
+- **ESLint + Prettier (`eslint.config.ts`, `.prettierrc.json`, `.prettierignore`):** análisis estático con `eslint-plugin-vue`, `@vue/eslint-config-typescript`, `eslint-config-prettier` y orden automático de clases Tailwind v4 mediante `prettier-plugin-tailwindcss` (`index.html` ignorado para preservar el hash SHA-256 de la CSP). Nuevos scripts `pnpm lint`, `pnpm format` y `pnpm format:check`, integrando `pnpm lint` dentro de `pnpm verify`.
+- **Composable `useParticleField` (`src/composables/useParticleField.ts`):** extracción del motor interactivo de partículas en canvas fuera de `HeroSection.vue` (que pasa de ~596 a ~180 líneas), manteniendo respeto a `prefers-reduced-motion`, pausa fuera de pantalla y bucles sin asignaciones por frame.
+- **Primitivas UI reutilizables:** `CtaLink.vue` (variantes `primary`/`secondary`, renderiza `<RouterLink>` o `<a>`) e `IconButton.vue` (botón circular de barra de herramientas), eliminando clases Tailwind largas duplicadas en `HeroSection.vue`, `NotFoundView.vue` y `GalleryLightbox.vue`.
+
+### Changed
+
+- **`noUncheckedIndexedAccess: true` en `tsconfig.json`:** endurecimiento del tipado estricto sobre accesos indexados; 0 errores en código de producción y ajustes mínimos en `seo.spec.ts`, `portfolio.spec.ts` y `theme.spec.ts`.
+- Limpieza de asignación redundante en `src/composables/useClipboard.ts` y orden de atributos en `GalleryLightbox.vue`.
+
+### Verificación
+
+- `pnpm verify`: `vue-tsc` + `tsc` OK, `eslint .` con **0 errores y 0 warnings**, **158/158** pruebas en **19** archivos y build `vite-ssg` correcto (11 páginas).
+- `pnpm --dir worker test` y `typecheck`: **19/19** pruebas OK y 0 errores.
+- Tag anotado `v1.5.2` preparado para la release.
+
 ## [1.5.1] - 2026-11-28
 
 ### Security

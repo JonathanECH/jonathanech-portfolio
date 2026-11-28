@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from '@lucide/vue'
+import IconButton from '@/components/ui/IconButton.vue'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useSwipeNavigation } from '@/composables/useSwipeNavigation'
 import { useZoom } from '@/composables/useZoom'
@@ -273,35 +274,26 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
               </div>
 
               <div class="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/80 text-foreground shadow-lg interactive-transition hover:border-accent-hover hover:bg-accent-hover hover:text-accent-contrast motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface/80 disabled:hover:text-foreground disabled:active:scale-100 sm:h-11 sm:w-11"
-                  :aria-label="t('gallery.zoomOut')"
+                <IconButton
+                  :label="t('gallery.zoomOut')"
                   :disabled="!zoom.canZoomOut.value"
                   autofocus
                   @click="zoom.zoomOut"
                 >
                   <ZoomOut :size="20" aria-hidden="true" />
-                </button>
+                </IconButton>
 
-                <button
-                  type="button"
-                  class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/80 text-foreground shadow-lg interactive-transition hover:border-accent-hover hover:bg-accent-hover hover:text-accent-contrast motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-border disabled:hover:bg-surface/80 disabled:hover:text-foreground disabled:active:scale-100 sm:h-11 sm:w-11"
-                  :aria-label="t('gallery.zoomIn')"
+                <IconButton
+                  :label="t('gallery.zoomIn')"
                   :disabled="!zoom.canZoomIn.value"
                   @click="zoom.zoomIn"
                 >
                   <ZoomIn :size="20" aria-hidden="true" />
-                </button>
+                </IconButton>
 
-                <button
-                  type="button"
-                  class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/80 text-foreground shadow-lg interactive-transition hover:border-accent-hover hover:bg-accent-hover hover:text-accent-contrast motion-safe:active:scale-95 sm:h-11 sm:w-11"
-                  :aria-label="t('gallery.closeFull')"
-                  @click="emit('close')"
-                >
+                <IconButton :label="t('gallery.closeFull')" @click="emit('close')">
                   <X :size="20" aria-hidden="true" />
-                </button>
+                </IconButton>
               </div>
             </div>
 
@@ -361,10 +353,10 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                     :alt="slide.alt ?? slide.title"
                     draggable="false"
                     decoding="async"
-                    @load="finishImageLoading"
-                    @error="finishImageLoading"
                     class="block h-auto w-auto max-h-[50vh] max-w-[92vw] select-none rounded-xl border border-border object-contain shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)] will-change-transform sm:max-h-[56vh] sm:max-w-[85vw] lg:max-h-[60vh] lg:max-w-4xl xl:max-h-[64vh] xl:max-w-5xl"
                     :style="imageStyle"
+                    @load="finishImageLoading"
+                    @error="finishImageLoading"
                   />
                 </div>
               </div>
