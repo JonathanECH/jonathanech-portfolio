@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, type RouteLocationRaw } from 'vue-router'
 import { ArrowRight, Home, Terminal } from '@lucide/vue'
 import { useLocalizedPath } from '@/composables/useLocalizedPath'
+import CtaLink from '@/components/ui/CtaLink.vue'
 import { useI18n, type UiMessageKey } from '@/i18n'
 
 const route = useRoute()
@@ -254,10 +255,7 @@ const quickRoutes = computed<readonly QuickRoute[]>(() => [
       <div
         class="mt-12 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center"
       >
-        <RouterLink
-          :to="{ path: withLocale('/'), hash: '#proyectos' }"
-          class="group inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-accent px-6 py-3.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-accent-contrast shadow-[0_0_0_0_rgba(var(--ech-accent-rgb),0)] interactive-transition hover:bg-accent-hover hover:shadow-[0_0_28px_rgba(var(--ech-accent-rgb),0.45)] motion-safe:active:scale-[0.97] sm:text-xs"
-        >
+        <CtaLink :to="{ path: withLocale('/'), hash: '#proyectos' }">
           <Terminal :size="16" aria-hidden="true" />
           {{ t('notFound.exploreProjects') }}
           <ArrowRight
@@ -265,15 +263,12 @@ const quickRoutes = computed<readonly QuickRoute[]>(() => [
             class="transition-transform duration-300 motion-safe:group-hover:translate-x-0.5"
             aria-hidden="true"
           />
-        </RouterLink>
+        </CtaLink>
 
-        <RouterLink
-          :to="withLocale('/')"
-          class="group inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface/60 px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground interactive-transition hover:border-border-hover hover:bg-surface-card hover:text-accent-hover motion-safe:active:scale-[0.97] sm:text-xs"
-        >
+        <CtaLink variant="secondary" :to="withLocale('/')">
           <Home :size="16" aria-hidden="true" />
           {{ t('notFound.backHome') }}
-        </RouterLink>
+        </CtaLink>
       </div>
 
       <!-- Quick Navigation Jump Badges (Breadcrumb Fallback) -->
