@@ -15,9 +15,9 @@ HTML. No hay base de datos ni backend propio.
 
 | Superficie | Comportamiento esperado |
 | :--- | :--- |
-| `GET /*` | Proxy al origen de Vercel; toda respuesta HTML lleva `Set-Cookie: ech_theme=<default\|christmas>; Path=/; Max-Age=31536000; SameSite=Lax; Secure` y `Cache-Control: private, no-cache`. |
-| `GET /admin/theme` | Formulario temporal servido por el Worker: `noindex`, `no-store`, altura reservada para el feedback y el token nunca aparece en el HTML. |
-| `POST /api/admin/theme` | `{ "theme": "default" \| "christmas" }` con `Authorization: Bearer <token>` → `204` + `no-store` y fija la cookie en el dispositivo que configura; sin token o token inválido → `401` sin escribir en KV; valor fuera del enum → `422`. |
+| `GET /*` | Proxy validado contra SSRF al origen de Vercel (elimina `Authorization`/`Cookie`, solo consulta KV si la respuesta es HTML, permite `POST /_vercel/insights/*` para `@vercel/analytics` y devuelve `405` en otros métodos). Toda respuesta HTML lleva `Set-Cookie: ech_theme=<default\|christmas>; Path=/; Max-Age=31536000; SameSite=Lax; Secure` y `Cache-Control: private, no-cache`. |
+| `GET /admin/theme` | Formulario temporal servido por el Worker: `noindex`, `no-store`, cabeceras de seguridad (HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) y CSP con nonce criptográfico por petición; el token nunca aparece en el HTML. |
+| `POST /api/admin/theme` | `{ "theme": "default" \| "christmas" }` con `Authorization: Bearer <token>` (máx. 512 bytes) → `204` + `no-store` y fija la cookie en el dispositivo que configura; sin token o token inválido → `401` sin escribir en KV; payload >512 bytes → `413`; valor fuera del enum → `422`. |
 
 KV: una sola clave `theme` con valores estrictos `default` o `christmas`. Si la
 clave no existe o tiene otro valor, el Worker sirve `default`. KV es
@@ -78,7 +78,7 @@ PUBLIC_SITE_ORIGIN=https://<proyecto>.vercel.app
 
 ```bash
 cd worker
-pnpm test        # 11/11
+pnpm test        # 19/19
 pnpm typecheck
 pnpm exec wrangler dev
 ```
@@ -139,9 +139,8 @@ Con el servidor en `http://localhost:8787` (en PowerShell usa `curl.exe`):
   ya envía `private, no-cache` para páginas y `no-store` para `/admin/theme` y
   `/api/admin/theme`; una regla que sobrescriba esas cabeceras puede congelar la
   cookie de un visitante o el estado del panel.
-- Las cabeceras de `robots.txt`, `sitemap.xml`, `llms.txt` y assets con hash ya
-  viven en `vercel.json`; mientras Vercel siga siendo el origen no hace falta
-  duplicarlas en Cloudflare.
+- **WAF / Rate Limiting:** crea una regla de Rate Limiting en Cloudflare para `http.request.uri.path eq "/api/admin/theme"` (p. ej. máx. 5 peticiones/minuto por IP) para frenar intentos de fuerza bruta contra `THEME_ADMIN_TOKEN`.
+- Las cabeceras de seguridad globales (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) y el caché de `robots.txt`, `sitemap.xml`, `llms.txt` y assets con hash ya viven en `vercel.json`; mientras Vercel siga siendo el origen no hace falta duplicarlas en Cloudflare.
 
 ## 7. Comprobación en producción
 

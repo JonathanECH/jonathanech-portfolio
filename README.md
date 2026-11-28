@@ -142,9 +142,9 @@ Un Worker de Cloudflare se sitúa delante del HTML prerenderizado de Vercel. No 
 
 | Ruta | Comportamiento |
 | :--- | :--- |
-| `GET /*` | Pasa el HTML de Vercel y fija `Set-Cookie: ech_theme=<valor>; Path=/; SameSite=Lax`. El HTML con cookie lleva `Cache-Control: private, no-cache`. |
-| `GET /admin/theme` | Formulario temporal (`noindex`, `no-store`) para introducir el token y elegir tema; nunca renderiza el secreto. |
-| `POST /api/admin/theme` | `{ "theme": "default" \| "christmas" }` con `Authorization: Bearer <token>` → `204`; `401` sin escribir en KV si falta o es inválido; `422` fuera del enum. |
+| `GET /*` | Proxy validado contra SSRF hacia el origen de Vercel (elimina `Authorization`/`Cookie` y consulta KV solo en respuestas HTML). Fija `Set-Cookie: ech_theme=<valor>; Path=/; Max-Age=31536000; SameSite=Lax; Secure` y `Cache-Control: private, no-cache`. Permite `POST /_vercel/insights/*` para `@vercel/analytics` y devuelve `405` para métodos no permitidos. |
+| `GET /admin/theme` | Formulario temporal (`noindex`, `no-store`) con cabeceras de seguridad (HSTS, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`) y CSP estricta con nonce por petición; nunca renderiza el secreto. |
+| `POST /api/admin/theme` | `{ "theme": "default" \| "christmas" }` con `Authorization: Bearer <token>` (máx. 512 bytes) → `204`; `401` sin escribir en KV si falta o es inválido; `413` si supera el límite; `422` fuera del enum. |
 
 Despliegue y operación:
 
@@ -206,7 +206,7 @@ Como `vite-ssg` ejecuta la aplicación en Node, estas etiquetas llegan al HTML f
 - `sitemap.xml` se genera en build desde un plugin de Vite (`vite.config.ts`) que reutiliza `src/seo/sitemap.ts` y la colección de proyectos.
 - `public/llms.txt` resume el perfil, stack, casos de estudio, repos/demos públicos reales y una cita sugerida por caso para motores generativos. Se descubre desde `robots.txt` y desde `<link rel="alternate" type="text/plain">` en el `<head>` de todas las rutas prerenderizadas; el footer ya no muestra un enlace visible.
 - `sitemap.xml` incluye las ocho entradas por idioma con `lastmod` basado en cambios reales de contenido (`Project.updatedAt`), nunca en la fecha del build.
-- `vercel.json` activa `cleanUrls`, elimina barras finales y añade caché a robots, sitemap, `llms.txt` y assets con hash.
+- `vercel.json` activa `cleanUrls`, elimina barras finales, aplica cabeceras globales de seguridad (`Content-Security-Policy` con hash SHA-256 del script inline, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) y añade caché a robots, sitemap, `llms.txt` y assets con hash.
 
 ---
 
@@ -321,10 +321,10 @@ cd worker && pnpm install && pnpm test && pnpm typecheck && pnpm dev
 
 ## Control de calidad y publicación
 
-- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc`), la suite de Vitest (**156/156 pruebas** en **18 archivos**) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **11 pruebas** del tema global y `pnpm typecheck` verifica el Worker.
+- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc`), la suite de Vitest (**158/158 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
 - **Fase 0 del CMS integrada en `main`** (PR #19, 2026-11-24): métricas de auditoría retiradas del sitio y tema navideño controlado solo por el admin mediante Worker + KV, sin opción pública en `SettingsMenu` ni claves nuevas en i18n.
-- Release actual: **v1.5.0** (2026-11-27), tema navideño controlado por Worker/KV, guirnalda fuera del header fijo, descubrimiento de `llms.txt` desde el `<head>` y runbook de Cloudflare. v1.4.0 (2026-11-26) añadió las rutas `/en`, `hreflang`, `lastmod` real y citas verificables.
-- Release anterior: **v1.3.3**, corrección del menú móvil y del resaltado de sección activa en el navbar. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
+- Release actual: **v1.5.1** (2026-11-28), endurecimiento de seguridad en Cloudflare Worker (anti-SSRF, CSP con nonce, límite de payload, métodos HTTP y lectura selectiva de KV), cabeceras de seguridad y CSP en `vercel.json`, cookie persistente en móvil y `cursor-pointer` en controles de vista rápida/modal.
+- Release anterior: **v1.5.0** (2026-11-27), tema navideño controlado por Worker/KV, guirnalda fuera del header fijo, descubrimiento de `llms.txt` desde el `<head>` y runbook de Cloudflare. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
 - Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md); procedimientos de mantenimiento, tags, dependencias, monitoreo y rollback en [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 - Antes de publicar se revisa `git status`, se confirma que `main` no tiene cambios locales pendientes y se hace push a `origin/main` con `--follow-tags`; la rama está desplegada en producción.
 - El detalle de las mejoras, su trazabilidad y la validación previa al despliegue está en [`docs/AUDIT_AND_ROADMAP.md`](docs/AUDIT_AND_ROADMAP.md).
