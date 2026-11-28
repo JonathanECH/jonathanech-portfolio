@@ -88,7 +88,7 @@ function handleNativeClose(): void {
               <button
                 type="button"
                 autofocus
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-transparent text-muted transition-colors hover:border-border hover:text-foreground"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md cursor-pointer border border-transparent text-muted transition-colors hover:border-border hover:text-foreground"
                 :aria-label="t('projects.closeQuickView')"
                 @click="close"
               >
@@ -156,7 +156,7 @@ function handleNativeClose(): void {
               <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
                 <button
                   type="button"
-                  class="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-border-hover hover:text-foreground"
+                  class="inline-flex items-center justify-center rounded-lg cursor-pointer border border-border px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-border-hover hover:text-foreground"
                   @click="close"
                 >
                   {{ t('projects.close') }}
