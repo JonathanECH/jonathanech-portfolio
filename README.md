@@ -282,13 +282,20 @@ pnpm dev
 # Verificación de tipos estricta (vue-tsc + tsc)
 pnpm typecheck
 
+# Linter (ESLint + Vue + TypeScript)
+pnpm lint
+
+# Formateo (Prettier + orden de clases Tailwind)
+pnpm format
+pnpm format:check
+
 # Pruebas unitarias (Vitest)
 pnpm test
 
 # Build de producción con prerenderizado (vite-ssg)
 pnpm build
 
-# Pipeline integral: typecheck + tests + build
+# Pipeline integral: typecheck + lint + tests + build
 pnpm verify
 
 # Servir el build de producción localmente
@@ -321,10 +328,10 @@ cd worker && pnpm install && pnpm test && pnpm typecheck && pnpm dev
 
 ## Control de calidad y publicación
 
-- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc`), la suite de Vitest (**158/158 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
+- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**158/158 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
 - **Fase 0 del CMS integrada en `main`** (PR #19, 2026-11-24): métricas de auditoría retiradas del sitio y tema navideño controlado solo por el admin mediante Worker + KV, sin opción pública en `SettingsMenu` ni claves nuevas en i18n.
-- Release actual: **v1.5.1** (2026-11-28), endurecimiento de seguridad en Cloudflare Worker (anti-SSRF, CSP con nonce, límite de payload, métodos HTTP y lectura selectiva de KV), cabeceras de seguridad y CSP en `vercel.json`, cookie persistente en móvil y `cursor-pointer` en controles de vista rápida/modal.
-- Release anterior: **v1.5.0** (2026-11-27), tema navideño controlado por Worker/KV, guirnalda fuera del header fijo, descubrimiento de `llms.txt` desde el `<head>` y runbook de Cloudflare. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
+- Release actual: **v1.5.2** (2026-11-28), configuración de ESLint + Prettier (`prettier-plugin-tailwindcss`), `noUncheckedIndexedAccess` en TypeScript y extracción de `useParticleField`, `CtaLink` e `IconButton`.
+- Release anterior: **v1.5.1** (2026-11-28), endurecimiento de seguridad en Cloudflare Worker (anti-SSRF, CSP con nonce, límite de payload, métodos HTTP y lectura selectiva de KV), cabeceras de seguridad y CSP en `vercel.json`, cookie persistente en móvil y `cursor-pointer` en controles de vista rápida/modal. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
 - Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md); procedimientos de mantenimiento, tags, dependencias, monitoreo y rollback en [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 - Antes de publicar se revisa `git status`, se confirma que `main` no tiene cambios locales pendientes y se hace push a `origin/main` con `--follow-tags`; la rama está desplegada en producción.
 - El detalle de las mejoras, su trazabilidad y la validación previa al despliegue está en [`docs/AUDIT_AND_ROADMAP.md`](docs/AUDIT_AND_ROADMAP.md).
