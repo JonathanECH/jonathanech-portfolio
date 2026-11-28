@@ -193,12 +193,241 @@ describe('theme worker', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(response.headers.get('set-cookie')).toBe('ech_theme=default; Path=/; Max-Age=31536000; SameSite=Lax; Secure')
+    expect(response.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(response.headers.get('x-frame-options')).toBe('DENY')
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    expect(response.headers.get('permissions-policy')).toBe(
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    )
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+
+    const csp = response.headers.get('content-security-policy') ?? ''
+    const nonceMatch = /script-src 'nonce-([^']+)'/.exec(csp)
+    expect(nonceMatch).not.toBeNull()
+    const nonce = nonceMatch![1]!
+    expect(csp).toBe(
+      `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+    )
+    expect(html).toContain(`<style nonce="${nonce}">`)
+    expect(html).toContain(`<script nonce="${nonce}">`)
     expect(html).toContain('name="robots" content="noindex, nofollow"')
     expect(html).not.toContain('super-secret-admin-token')
     expect(html).toContain('aria-live="polite"')
     expect(html).toContain('disabled')
     expect(html).toContain('/api/admin/theme')
     expect(originFetch).not.toHaveBeenCalled()
+  })
+
+  it('generates a fresh CSP nonce on every /admin/theme request', async () => {
+    const { env } = createEnv('default')
+
+    const first = await worker.fetch(new Request('https://worker.test/admin/theme'), env, CONTEXT)
+    const second = await worker.fetch(new Request('https://worker.test/admin/theme'), env, CONTEXT)
+
+    const firstNonce = /script-src 'nonce-([^']+)'/.exec(
+      first.headers.get('content-security-policy') ?? '',
+    )?.[1]
+    const secondNonce = /script-src 'nonce-([^']+)'/.exec(
+      second.headers.get('content-security-policy') ?? '',
+    )?.[1]
+
+    expect(firstNonce).toBeTruthy()
+    expect(secondNonce).toBeTruthy()
+    expect(firstNonce).not.toBe(secondNonce)
+  })
+
+  it('blocks protocol-relative SSRF paths such as //evil.example/test', async () => {
+    const { env, get } = createEnv('default')
+
+    const response = await worker.fetch(
+      new Request('https://worker.test//evil.example/test'),
+      env,
+      CONTEXT,
+    )
+
+    expect(response.status).toBe(400)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(originFetch).not.toHaveBeenCalled()
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('returns 405 Method Not Allowed for unsupported methods on /admin/theme and public routes', async () => {
+    const { env, get } = createEnv('default')
+
+    const adminPost = await worker.fetch(
+      new Request('https://worker.test/admin/theme', { method: 'POST' }),
+      env,
+      CONTEXT,
+    )
+    expect(adminPost.status).toBe(405)
+    expect(adminPost.headers.get('allow')).toBe('GET, HEAD')
+    expect(adminPost.headers.get('cache-control')).toBe('no-store')
+    expect(adminPost.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    expect(adminPost.headers.get('x-content-type-options')).toBe('nosniff')
+
+    const publicPost = await worker.fetch(
+      new Request('https://worker.test/proyectos/clima-vue', { method: 'POST' }),
+      env,
+      CONTEXT,
+    )
+    expect(publicPost.status).toBe(405)
+    expect(publicPost.headers.get('allow')).toBe('GET, HEAD')
+    expect(publicPost.headers.get('cache-control')).toBe('no-store')
+    expect(publicPost.headers.get('x-content-type-options')).toBe('nosniff')
+
+    const publicDelete = await worker.fetch(
+      new Request('https://worker.test/', { method: 'DELETE' }),
+      env,
+      CONTEXT,
+    )
+    expect(publicDelete.status).toBe(405)
+    expect(originFetch).not.toHaveBeenCalled()
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('allows POST on /_vercel/insights/ routes in the public proxy', async () => {
+    originFetch.mockResolvedValueOnce(
+      new Response(null, {
+        status: 202,
+        headers: { 'content-type': 'text/plain' },
+      }),
+    )
+    const { env, get } = createEnv('default')
+
+    const response = await worker.fetch(
+      new Request('https://worker.test/_vercel/insights/view', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ o: 'https://jonathanech.dev/' }),
+      }),
+      env,
+      CONTEXT,
+    )
+
+    expect(response.status).toBe(202)
+    expect(originFetch).toHaveBeenCalledTimes(1)
+    const upstream = originFetch.mock.calls[0]?.[0] as Request
+    expect(upstream.method).toBe('POST')
+    expect(new URL(upstream.url).origin).toBe('https://origin.test')
+    expect(new URL(upstream.url).pathname).toBe('/_vercel/insights/view')
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('strips Authorization and Cookie headers before forwarding to the static origin', async () => {
+    const { env } = createEnv('default')
+
+    await worker.fetch(
+      new Request('https://worker.test/', {
+        headers: {
+          authorization: 'Bearer secret-token',
+          cookie: 'ech_theme=christmas; session=abc',
+          'accept-language': 'es-ES',
+        },
+      }),
+      env,
+      CONTEXT,
+    )
+
+    const upstream = originFetch.mock.calls[0]?.[0] as Request
+    expect(upstream.headers.get('authorization')).toBeNull()
+    expect(upstream.headers.get('cookie')).toBeNull()
+    expect(upstream.headers.get('accept-language')).toBe('es-ES')
+  })
+
+  it('rejects oversized payloads on /api/admin/theme with 413 Payload too large', async () => {
+    const { env, put } = createEnv('default')
+    const oversizedBody = JSON.stringify({ theme: 'christmas', pad: 'x'.repeat(600) })
+
+    const withContentLength = await worker.fetch(
+      new Request('https://worker.test/api/admin/theme', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'content-length': String(oversizedBody.length),
+          authorization: `Bearer ${ADMIN_TOKEN}`,
+        },
+        body: oversizedBody,
+      }),
+      env,
+      CONTEXT,
+    )
+
+    expect(withContentLength.status).toBe(413)
+    expect(withContentLength.headers.get('cache-control')).toBe('no-store')
+    expect(withContentLength.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(withContentLength.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+
+    const withoutContentLength = await worker.fetch(
+      new Request('https://worker.test/api/admin/theme', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${ADMIN_TOKEN}`,
+        },
+        body: oversizedBody,
+      }),
+      env,
+      CONTEXT,
+    )
+
+    expect(withoutContentLength.status).toBe(413)
+    expect(withoutContentLength.headers.get('cache-control')).toBe('no-store')
+    expect(put).not.toHaveBeenCalled()
+  })
+
+  it('does not query KV when the upstream response is not HTML', async () => {
+    originFetch.mockResolvedValueOnce(
+      new Response('console.log("asset")', {
+        status: 200,
+        headers: {
+          'content-type': 'application/javascript; charset=utf-8',
+          'cache-control': 'public, max-age=31536000, immutable',
+        },
+      }),
+    )
+    const { env, get } = createEnv('christmas')
+
+    const response = await worker.fetch(
+      new Request('https://worker.test/assets/app.js'),
+      env,
+      CONTEXT,
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('set-cookie')).toBeNull()
+    expect(response.headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+    expect(get).not.toHaveBeenCalled()
+  })
+
+  it('includes security headers on 401 and 422 admin API error responses', async () => {
+    const { env } = createEnv('default')
+
+    const unauthorized = await postTheme(env, { theme: 'christmas' })
+    expect(unauthorized.status).toBe(401)
+    expect(unauthorized.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    expect(unauthorized.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(unauthorized.headers.get('cache-control')).toBe('no-store')
+
+    const invalid = await postTheme(env, { theme: 'halloween' }, `Bearer ${ADMIN_TOKEN}`)
+    expect(invalid.status).toBe(422)
+    expect(invalid.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    expect(invalid.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(invalid.headers.get('cache-control')).toBe('no-store')
   })
 
   it('hashes both tokens before comparing so length cannot short-circuit', async () => {

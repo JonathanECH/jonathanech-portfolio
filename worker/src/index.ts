@@ -16,6 +16,43 @@ const NO_STORE = 'no-store'
 const HTML_CACHE_CONTROL = 'private, no-cache'
 // Mobile browsers drop session cookies when the tab is closed; keep the admin choice.
 const THEME_COOKIE_MAX_AGE = 31536000
+const MAX_THEME_BODY_BYTES = 512
+
+const BASE_SECURITY_HEADERS = {
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'X-Robots-Tag': 'noindex, nofollow',
+} as const
+
+function generateNonce(): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  let binary = ''
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
+function withSecurityHeaders(response: Response, extraHeaders?: HeadersInit): Response {
+  const headers = new Headers(response.headers)
+  for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+    headers.set(key, value)
+  }
+  if (extraHeaders) {
+    new Headers(extraHeaders).forEach((value, key) => {
+      headers.set(key, value)
+    })
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
 
 function themeCookie(theme: Theme): string {
   return `${THEME_COOKIE}=${theme}; Path=/; Max-Age=${THEME_COOKIE_MAX_AGE}; SameSite=Lax; Secure`
@@ -79,16 +116,33 @@ function isHtml(response: Response): boolean {
 }
 
 async function proxy(request: Request, env: Env): Promise<Response> {
-  const origin = env.PUBLIC_SITE_ORIGIN ?? 'https://jonathanech.dev'
+  const allowedOrigin = new URL(env.PUBLIC_SITE_ORIGIN ?? 'https://jonathanech.dev')
   const incoming = new URL(request.url)
-  const target = new URL(`${incoming.pathname}${incoming.search}`, origin)
+
+  if (incoming.pathname.startsWith('//')) {
+    return invalidThemeResponse(400, 'Bad Request')
+  }
+
+  const target = new URL(allowedOrigin.origin)
+  target.pathname = incoming.pathname
+  target.search = incoming.search
+
+  if (target.origin !== allowedOrigin.origin) {
+    return invalidThemeResponse(400, 'Bad Request')
+  }
+
   const headers = new Headers(request.headers)
   headers.delete('host')
+  headers.delete('authorization')
+  headers.delete('cookie')
+
+  const body =
+    request.method === 'GET' || request.method === 'HEAD' ? null : await request.arrayBuffer()
 
   const upstream = new Request(target.toString(), {
     method: request.method,
     headers,
-    body: request.method === 'GET' || request.method === 'HEAD' ? null : request.body,
+    body,
     redirect: 'manual',
   })
 
@@ -96,20 +150,38 @@ async function proxy(request: Request, env: Env): Promise<Response> {
 }
 
 function invalidThemeResponse(status: number, message: string): Response {
-  return withNoStore(
-    new Response(message, {
-      status,
-      headers: { 'content-type': 'text/plain; charset=utf-8' },
-    }),
+  return withSecurityHeaders(
+    withNoStore(
+      new Response(message, {
+        status,
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      }),
+    ),
+  )
+}
+
+function methodNotAllowedResponse(allow: string): Response {
+  return withSecurityHeaders(
+    withNoStore(
+      new Response('Method Not Allowed', {
+        status: 405,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          Allow: allow,
+        },
+      }),
+    ),
   )
 }
 
 function unauthorizedResponse(): Response {
-  return withNoStore(
-    new Response('Unauthorized', {
-      status: 401,
-      headers: { 'WWW-Authenticate': 'Bearer' },
-    }),
+  return withSecurityHeaders(
+    withNoStore(
+      new Response('Unauthorized', {
+        status: 401,
+        headers: { 'WWW-Authenticate': 'Bearer' },
+      }),
+    ),
   )
 }
 
@@ -122,9 +194,22 @@ async function handleThemeUpdate(request: Request, env: Env): Promise<Response> 
     return unauthorizedResponse()
   }
 
+  const contentLengthHeader = request.headers.get('content-length')
+  if (contentLengthHeader !== null) {
+    const contentLength = Number(contentLengthHeader)
+    if (Number.isFinite(contentLength) && contentLength > MAX_THEME_BODY_BYTES) {
+      return invalidThemeResponse(413, 'Payload too large')
+    }
+  }
+
+  const rawBody = await request.text()
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_THEME_BODY_BYTES) {
+    return invalidThemeResponse(413, 'Payload too large')
+  }
+
   let payload: unknown
   try {
-    payload = await request.json()
+    payload = JSON.parse(rawBody)
   } catch {
     return invalidThemeResponse(422, 'Invalid JSON body')
   }
@@ -137,10 +222,21 @@ async function handleThemeUpdate(request: Request, env: Env): Promise<Response> 
   }
 
   await env.THEME_STATE.put(THEME_KEY, theme)
-  return withThemeCookie(new Response(null, { status: 204 }), theme, NO_STORE)
+  return withSecurityHeaders(withThemeCookie(new Response(null, { status: 204 }), theme, NO_STORE))
 }
 
 function adminForm(theme: Theme): Response {
+  const nonce = generateNonce()
+  const csp = [
+    "default-src 'none'",
+    `script-src 'nonce-${nonce}'`,
+    `style-src 'nonce-${nonce}'`,
+    "connect-src 'self'",
+    "form-action 'self'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+
   const html = `<!doctype html>
 <html lang="es">
   <head>
@@ -149,7 +245,7 @@ function adminForm(theme: Theme): Response {
     <meta name="robots" content="noindex, nofollow" />
     <meta name="color-scheme" content="dark" />
     <title>Tema global — Jonathan ECH</title>
-    <style>
+    <style nonce="${nonce}">
       :root { color-scheme: dark; font-family: ui-monospace, monospace; background: #0b0e14; color: #fff; }
       body { max-width: 36rem; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.6; }
       fieldset { border: 1px solid #334155; border-radius: 0.75rem; padding: 1rem; }
@@ -172,7 +268,7 @@ function adminForm(theme: Theme): Response {
       </fieldset>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
-    <script>
+    <script nonce="${nonce}">
       const form = document.getElementById('theme-form')
       const status = document.getElementById('status')
       const token = document.getElementById('token')
@@ -207,11 +303,14 @@ function adminForm(theme: Theme): Response {
 </html>
 `
 
-  return withNoStore(
-    new Response(html, {
-      status: 200,
-      headers: { 'content-type': 'text/html; charset=utf-8' },
-    }),
+  return withSecurityHeaders(
+    withNoStore(
+      new Response(html, {
+        status: 200,
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      }),
+    ),
+    { 'Content-Security-Policy': csp },
   )
 }
 
@@ -223,14 +322,31 @@ const worker = {
       return request.method === 'POST' ? handleThemeUpdate(request, env) : unauthorizedResponse()
     }
 
-    if (path === '/admin/theme' && (request.method === 'GET' || request.method === 'HEAD')) {
+    if (path === '/admin/theme') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return methodNotAllowedResponse('GET, HEAD')
+      }
       const theme = await readTheme(env)
       return withThemeCookie(adminForm(theme), theme, NO_STORE)
     }
 
-    const theme = await readTheme(env)
+    const isInsightsEndpoint = path.startsWith('/_vercel/insights/')
+    const isAllowedPublicMethod =
+      request.method === 'GET' ||
+      request.method === 'HEAD' ||
+      (request.method === 'POST' && isInsightsEndpoint)
+
+    if (!isAllowedPublicMethod) {
+      return methodNotAllowedResponse(isInsightsEndpoint ? 'GET, HEAD, POST' : 'GET, HEAD')
+    }
+
     const response = await proxy(request, env)
-    return isHtml(response) ? withThemeCookie(response, theme) : response
+    if (!isHtml(response)) {
+      return response
+    }
+
+    const theme = await readTheme(env)
+    return withThemeCookie(response, theme)
   },
 } satisfies ExportedHandler<Env>
 
