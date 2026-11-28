@@ -7,9 +7,28 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-11-28
+
+### Security
+
+- **Cloudflare Worker (`worker/src/index.ts`):**
+  - Prevención de SSRF / Open Reverse Proxy en `proxy()`: construcción de destino desde `allowedOrigin`, rechazo explícito de rutas `//...` y verificación de origen (`400 Bad Request`).
+  - Cabeceras de seguridad (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `X-Robots-Tag: noindex, nofollow`) en `/admin/theme`, `/api/admin/theme` y respuestas de error.
+  - CSP estricta con **nonce criptográfico por petición** para `<style>` y `<script>` en `/admin/theme`.
+  - Límite de payload de **512 bytes** en `POST /api/admin/theme` (`413 Payload too large`), validando tanto `Content-Length` como el tamaño real del cuerpo.
+  - Restricción de métodos HTTP (`405 Method Not Allowed` con `Allow` en `/admin/theme` y rutas públicas, manteniendo `POST /_vercel/insights/*` para `@vercel/analytics`), eliminación de `Authorization`/`Cookie` al reenviar al origen estático y lectura de KV únicamente cuando la respuesta es HTML.
+- **Vercel (`vercel.json`):** cabeceras globales de seguridad (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) y `Content-Security-Policy` compatible con Vue 3 SSG, `@vercel/analytics` y el hash SHA-256 del script inline de `index.html`, blindado mediante `src/security-headers.spec.ts`.
+
 ### Fixed
 
 - La cookie `ech_theme` ya es persistente (`Max-Age=31536000`) y `Secure`, y se fija también en la respuesta `204` del endpoint de admin. El dispositivo que cambia el tema lo ve de inmediato y el móvil conserva la elección tras cerrar el navegador; los demás dispositivos pueden tardar hasta 60 s por la consistencia eventual de KV.
+- Cursor interactivo (`cursor-pointer`) restaurado en el botón de vista rápida de `ProjectCard.vue` y en los botones de cierre de `ProjectQuickModal.vue` bajo Tailwind CSS v4.
+
+### Verificación
+
+- `pnpm verify`: typecheck OK, **158/158** pruebas en **19** archivos (incluyendo `src/security-headers.spec.ts`) y build `vite-ssg` correcto (11 páginas).
+- `pnpm --dir worker test` y `typecheck`: **19/19** pruebas OK en `worker/src/index.spec.ts` (cubriendo SSRF `//evil.example`, nonce/CSP, `405`, `POST /_vercel/insights/*`, limpieza de headers, límite `413` y no-lectura de KV en assets).
+- Tag anotado `v1.5.1` preparado para la release.
 
 ## [1.5.0] - 2026-11-27
 

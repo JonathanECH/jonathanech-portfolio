@@ -232,7 +232,7 @@ function openQuickView(): void {
 
           <button
             type="button"
-            class="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-border-hover hover:text-accent-hover"
+            class="relative z-10 inline-flex shrink-0 items-center gap-1 rounded-md border border-border cursor-pointer px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted transition-colors hover:border-border-hover hover:text-accent-hover"
             :aria-label="t('projects.quickViewAria', { name: project.name })"
             @click.prevent.stop="openQuickView"
           >
