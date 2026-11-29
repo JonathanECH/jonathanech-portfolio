@@ -7,6 +7,26 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-11-29
+
+### Added
+
+- **Animación de salida para tarjetas de tecnologías (`src/styles/main.css`):** nuevo `@keyframes reveal-stack-exit` (`opacity: 0`, `translate: 0 -24px`, `scale: 0.94`) vinculado al scroll con `reveal-stack-exit 1ms linear forwards`.
+
+### Changed
+
+- **Ajuste de scroll-driven reveals (`src/styles/main.css`):**
+  - `reveal-stack` suavizado a `translate: 0 24px` y `scale: 0.94`.
+  - `.reveal--stack` usa `animation-timeline: view(20%)` con `animation-range: entry 0% entry 85%, exit 40% exit 100%` en escritorio y `entry 0% entry 40%, exit 0% exit 100%` en móvil (`max-width: 767px`).
+  - `.reveal--contact` usa `animation-timeline: view(8% 0)` y `animation-range: var(--contact-entry) entry 85%`.
+- **Pruebas de contrato (`src/styles/reveal.spec.ts`):** actualización de aserciones para `@keyframes reveal-stack-exit` y los timelines/rangos de `.reveal--stack` y `.reveal--contact`.
+- **CV (`public/cv/CV_JonathanCampos.pdf`):** actualización del documento descargable.
+
+### Verificación
+
+- `pnpm verify`: `vue-tsc` + `tsc` OK, `eslint .` con **0 errores**, **158/158** pruebas en **19** archivos y build `vite-ssg` correcto (11 páginas).
+- Tag anotado `v1.5.3` preparado para la release.
+
 ## [1.5.2] - 2026-11-28
 
 ### Added
