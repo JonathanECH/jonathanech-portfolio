@@ -37,6 +37,7 @@ describe('scroll-driven reveal contract', () => {
   it('defines compositor-friendly keyframes only inside the support query', () => {
     const supports = block(css, supportsToken)
     const stack = block(supports, '@keyframes reveal-stack')
+    const stackExit = block(supports, '@keyframes reveal-stack-exit')
     const project = block(supports, '@keyframes reveal-project')
     const about = block(supports, '@keyframes reveal-about')
     const contact = block(supports, '@keyframes reveal-contact')
@@ -56,8 +57,15 @@ describe('scroll-driven reveal contract', () => {
       expect(keyframes, name).not.toContain('transform:')
     }
 
-    expect(stack).toContain('translate: 0 60px')
-    expect(stack).toContain('scale: 0.86')
+    expect(stack).toContain('translate: 0 24px')
+    expect(stack).toContain('scale: 0.94')
+    expect(stackExit).toContain('opacity: 0')
+    expect(stackExit).toContain('translate: 0 -24px')
+    expect(stackExit).toContain('scale: 0.94')
+    expect(stackExit).not.toMatch(
+      /\b(?:top|right|bottom|left|width|height|margin|padding|filter)\s*:/,
+    )
+    expect(stackExit).not.toContain('transform:')
     expect(project).toContain('translate: var(--reveal-x) var(--reveal-y)')
     expect(project).toContain('scale: var(--reveal-scale)')
     expect(about).toContain('translate: 0 18px')
@@ -79,29 +87,55 @@ describe('scroll-driven reveal contract', () => {
   it('uses a bounded view timeline declared after the animation shorthand', () => {
     const supports = block(css, supportsToken)
     const cases = [
-      ['stack', block(supports, '.reveal--stack {'), 'reveal-stack', 'entry 0% entry 85%'],
-      ['project', block(supports, '.reveal--project {'), 'reveal-project', 'entry 0% entry 70%'],
-      ['about', block(supports, '.reveal--about {'), 'reveal-about', 'entry 0% entry 90%'],
+      [
+        'project',
+        block(supports, '.reveal--project {'),
+        'reveal-project',
+        'view(block)',
+        'entry 0% entry 70%',
+      ],
+      [
+        'about',
+        block(supports, '.reveal--about {'),
+        'reveal-about',
+        'view(block)',
+        'entry 0% entry 90%',
+      ],
       [
         'contact',
         block(supports, '.reveal--contact {'),
         'reveal-contact',
-        'var(--contact-entry) entry 100%',
+        'view(8% 0)',
+        'var(--contact-entry) entry 85%',
       ],
       [
         'metric fill',
         block(supports, '.about-metric-fill {'),
         'about-metric-fill',
+        'view(block)',
         'var(--metric-entry) cover 50%',
       ],
     ] as const
 
-    for (const [name, rule, animationName, range] of cases) {
+    for (const [name, rule, animationName, timeline, range] of cases) {
       const animation = rule.indexOf(`animation: ${animationName} 1ms linear both;`)
       expect(animation, name).toBeGreaterThanOrEqual(0)
-      expect(rule.indexOf('animation-timeline: view(block);'), name).toBeGreaterThan(animation)
+      expect(rule.indexOf(`animation-timeline: ${timeline};`), name).toBeGreaterThan(animation)
       expect(rule.indexOf(`animation-range: ${range};`), name).toBeGreaterThan(animation)
     }
+
+    const stackRule = block(supports, '.reveal--stack {')
+    const stackAnimation = stackRule.indexOf('animation:')
+    expect(stackAnimation, 'stack').toBeGreaterThanOrEqual(0)
+    expect(stackRule, 'stack').toContain('reveal-stack 1ms linear backwards')
+    expect(stackRule, 'stack').toContain('reveal-stack-exit 1ms linear forwards')
+    expect(stackRule.indexOf('animation-timeline: view(20%);'), 'stack').toBeGreaterThan(
+      stackAnimation,
+    )
+    const stackRangeMatch = /animation-range:\s*entry 0% entry 85%,\s*exit \d+% exit 100%;/.exec(
+      stackRule,
+    )
+    expect(stackRangeMatch?.index ?? -1, 'stack').toBeGreaterThan(stackAnimation)
   })
 
   it('staggers contact cards and all four metric bars without orphan timeline rules', () => {
