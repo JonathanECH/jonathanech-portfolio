@@ -80,18 +80,17 @@
           const root = document.documentElement
           const themeColor = document.querySelector('meta[name="theme-color"]')
 
+          root.classList.toggle('dark', theme === 'dark')
+          root.classList.toggle('light', theme === 'light')
+          root.lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : locale
+
           if (forcedTheme === 'christmas') {
-            root.classList.remove('dark', 'light')
             root.dataset.theme = 'christmas'
-            root.lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : locale
             if (themeColor) {
-              themeColor.setAttribute('content', '#071410')
+              themeColor.setAttribute('content', theme === 'dark' ? '#071410' : '#F7F4EC')
             }
           } else if (forcedTheme !== 'christmas') {
-            root.classList.toggle('dark', theme === 'dark')
-            root.classList.toggle('light', theme === 'light')
             root.dataset.theme = theme
-            root.lang = location.pathname === '/en' || location.pathname.startsWith('/en/') ? 'en' : locale
             if (themeColor) {
               themeColor.setAttribute('content', theme === 'dark' ? '#0B0E14' : '#EDF0F8')
             }

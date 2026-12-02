@@ -93,7 +93,9 @@ describe('pre-paint global theme', () => {
     expect(themeScript).toContain("startsWith('ech_theme=')")
     expect(themeScript).toContain("['default', 'christmas'].includes")
     expect(themeScript).toContain("root.dataset.theme = 'christmas'")
-    expect(themeScript).toContain("themeColor.setAttribute('content', '#071410')")
+    expect(themeScript).toContain("root.classList.toggle('dark', theme === 'dark')")
+    expect(themeScript).toContain("root.classList.toggle('light', theme === 'light')")
+    expect(themeScript).toContain("theme === 'dark' ? '#071410' : '#F7F4EC'")
   })
 
   it('ignores unknown cookie values and restores the stored preference for default', () => {

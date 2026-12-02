@@ -71,6 +71,6 @@ function flakeStyle(flake: Snowflake): CSSProperties {
 }
 
 .xmas-flake-core {
-  fill: var(--ech-accent);
+  fill: var(--ech-xmas-gold, var(--ech-accent));
 }
 </style>

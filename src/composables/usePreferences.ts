@@ -16,6 +16,7 @@ import { isEnglishPath } from '@/utils/localized-path'
 
 export const PREFERENCES_STORAGE_KEY = 'ech:preferences'
 export const CHRISTMAS_THEME_COLOR = '#071410'
+export const CHRISTMAS_LIGHT_THEME_COLOR = '#F7F4EC'
 
 type ForcedTheme = 'default' | 'christmas' | null
 
@@ -69,18 +70,18 @@ function applyToDocument(): void {
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
 
   root.lang = isEnglishPath(window.location?.pathname ?? '') ? 'en' : resolvedLocale.value
+  root.classList.toggle('dark', resolvedTheme.value === 'dark')
+  root.classList.toggle('light', resolvedTheme.value === 'light')
 
   if (readForcedTheme() === 'christmas') {
-    root.classList.remove('dark', 'light')
     root.dataset.theme = 'christmas'
     if (themeColor) {
-      themeColor.content = CHRISTMAS_THEME_COLOR
+      themeColor.content =
+        resolvedTheme.value === 'dark' ? CHRISTMAS_THEME_COLOR : CHRISTMAS_LIGHT_THEME_COLOR
     }
     return
   }
 
-  root.classList.toggle('dark', resolvedTheme.value === 'dark')
-  root.classList.toggle('light', resolvedTheme.value === 'light')
   root.dataset.theme = resolvedTheme.value
 
   if (themeColor) {
@@ -126,14 +127,7 @@ export function initPreferences(): void {
     systemLanguage.value = navigator.language || 'es'
   })
 
-  watch(
-    [themeMode, localeMode],
-    () => {
-      persistPreferences()
-      applyToDocument()
-    },
-    { flush: 'post' },
-  )
+  watch([themeMode, localeMode], persistPreferences, { flush: 'post' })
 
   watch([resolvedTheme, resolvedLocale], applyToDocument, { flush: 'post' })
 

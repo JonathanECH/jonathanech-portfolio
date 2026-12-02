@@ -130,9 +130,10 @@
 }
 
 /*
- * Global seasonal layer set by the Worker cookie. It replaces both light and
- * dark palettes instead of decorating them: gold owns the accents, red stays
- * in decorative SVG that is hidden from assistive technology.
+ * Global seasonal layer set by the Worker cookie. Dark ("Midnight Pine & Gold")
+ * is the base seasonal palette; `.light` switches to its daytime sibling
+ * ("Winter Ivory, Noble Fir & Gilded Holly") so the user's Dark / Light / System
+ * choice always works while keeping seasonal ornaments and motion intact.
  */
 [data-theme='christmas'] {
   color-scheme: dark;
@@ -159,6 +160,8 @@
   --ech-success: #34d399;
   --ech-festive-accent: #f25c6e;
   --ech-festive-red: #d93848;
+  --ech-xmas-gold: #f5c96b;
+  --ech-xmas-flake: #f8f5ee;
   --ech-xmas-cable: rgba(245, 201, 107, 0.28);
   --ech-hero-halo: radial-gradient(ellipse 60% 45% at 50% 28%, rgba(245, 201, 107, 0.11), rgba(217, 56, 72, 0.04) 55%, transparent 75%);
   --ech-grid-line: rgba(245, 201, 107, 0.03);
@@ -176,6 +179,52 @@
   --ech-spotlight-mid: rgba(217, 56, 72, 0.035);
   /* Project accent: pale gold keeps small text above 4.5:1 on christmas cards. */
   --ech-razetti-accent: #fbd98a;
+}
+
+[data-theme='christmas'].light {
+  color-scheme: light;
+
+  --ech-background: #f7f4ec;
+  --ech-surface: #fcfbf7;
+  --ech-surface-card: #fcfbf7;
+  --ech-surface-card-hover: #efece2;
+  --ech-border: rgba(180, 122, 24, 0.26);
+  --ech-border-hover: rgba(14, 98, 69, 0.48);
+  --ech-accent: #0e6245;
+  --ech-accent-hover: #0a4d36;
+  --ech-accent-rgb: 14, 98, 69;
+  --ech-accent-contrast: #fcfbf7;
+  --ech-accent-glow: rgba(14, 98, 69, 0.14);
+  --ech-muted: #486358;
+  --ech-foreground: #0c2119;
+  --ech-foreground-soft: #1f3a30;
+  --ech-ink-rgb: 12, 33, 25;
+  --ech-danger: #be123c;
+  --ech-danger-soft: #e11d48;
+  --ech-warning: #9a5b04;
+  --ech-warning-soft: #b4690e;
+  --ech-success: #0e6245;
+  --ech-festive-accent: #b42338;
+  --ech-festive-red: #c8283c;
+  --ech-xmas-gold: #c88719;
+  --ech-xmas-flake: #76998c;
+  --ech-xmas-cable: rgba(14, 98, 69, 0.28);
+  --ech-hero-halo: radial-gradient(ellipse 60% 45% at 50% 28%, rgba(200, 135, 25, 0.14), rgba(200, 40, 60, 0.05) 55%, transparent 75%);
+  --ech-grid-line: rgba(12, 33, 25, 0.045);
+  --ech-grid-line-strong: rgba(14, 98, 69, 0.08);
+  --ech-grid-blend: multiply;
+  --ech-particle-rgb: 14, 98, 69;
+  --ech-selection-bg: rgba(14, 98, 69, 0.2);
+  --ech-selection-color: #0c2119;
+  --ech-scrollbar-track: #f7f4ec;
+  --ech-scrollbar-thumb: #5c786d;
+  --ech-scrollbar-thumb-hover: #486358;
+  --ech-glass: rgba(252, 251, 247, 0.86);
+  --ech-focus: rgba(14, 98, 69, 0.72);
+  --ech-spotlight-core: rgba(200, 135, 25, 0.11);
+  --ech-spotlight-mid: rgba(14, 98, 69, 0.04);
+  /* Project accent: noble fir keeps small text above 4.5:1 on winter ivory cards. */
+  --ech-razetti-accent: #0e6245;
 }
 
 /* Decorations ship in the SSG HTML; CSS alone toggles them, so no CLS or hydration diff. */
@@ -204,7 +253,7 @@ html[data-theme='christmas'] .xmas-badge {
 }
 
 .xmas-bulb-a {
-  color: var(--ech-accent);
+  color: var(--ech-xmas-gold, var(--ech-accent));
 }
 
 .xmas-bulb-b {
@@ -225,7 +274,7 @@ html[data-theme='christmas'] .xmas-badge {
 }
 
 .xmas-bauble--gold {
-  color: var(--ech-accent);
+  color: var(--ech-xmas-gold, var(--ech-accent));
 }
 
 .xmas-bauble--ruby {
@@ -233,7 +282,7 @@ html[data-theme='christmas'] .xmas-badge {
 }
 
 .xmas-flake {
-  color: var(--ech-foreground);
+  color: var(--ech-xmas-flake, var(--ech-foreground));
 }
 
 /* The cookie is applied before first paint, so this never animates page load. */
