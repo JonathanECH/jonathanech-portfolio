@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(fileURLToPath(new URL('./main.css', import.meta.url)), 'utf8')
 const christmasBlock =
   css.match(/\[data-theme=['"]christmas['"]\]\s*\{([\s\S]*?)\}/)?.[1] ?? ''
+const christmasLightBlock =
+  css.match(/\[data-theme=['"]christmas['"]\]\.light\s*\{([\s\S]*?)\}/)?.[1] ?? ''
 const appSource = readFileSync(fileURLToPath(new URL('../App.vue', import.meta.url)), 'utf8')
 const navbarSource = readFileSync(
   fileURLToPath(new URL('../components/layout/AppNavbar.vue', import.meta.url)),
@@ -19,8 +21,16 @@ const snowfallSource = readFileSync(
   'utf8',
 )
 
+function tokenFrom(block: string, name: string): string {
+  return block.match(new RegExp(`--ech-${name}:\\s*([^;]+);`))?.[1]?.trim() ?? ''
+}
+
 function token(name: string): string {
-  return christmasBlock.match(new RegExp(`--ech-${name}:\\s*([^;]+);`))?.[1]?.trim() ?? ''
+  return tokenFrom(christmasBlock, name)
+}
+
+function lightToken(name: string): string {
+  return tokenFrom(christmasLightBlock, name)
 }
 
 function keyframes(name: string): string {
@@ -126,6 +136,83 @@ describe('christmas theme tokens', () => {
     }
 
     expect(contrastRatio(token('accent-contrast'), token('accent'))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('defines a complete light christmas variant that meets WCAG AA contrast', () => {
+    expect(christmasLightBlock).toContain('color-scheme: light;')
+    expect(christmasLightBlock).not.toMatch(/transition|animation/)
+
+    for (const name of [
+      'background',
+      'surface',
+      'surface-card',
+      'surface-card-hover',
+      'border',
+      'border-hover',
+      'accent',
+      'accent-hover',
+      'accent-contrast',
+      'accent-glow',
+      'muted',
+      'foreground',
+      'foreground-soft',
+      'ink-rgb',
+      'danger',
+      'danger-soft',
+      'warning',
+      'warning-soft',
+      'success',
+      'festive-accent',
+      'festive-red',
+      'xmas-gold',
+      'xmas-flake',
+      'xmas-cable',
+      'hero-halo',
+      'grid-line',
+      'grid-line-strong',
+      'grid-blend',
+      'particle-rgb',
+      'selection-bg',
+      'selection-color',
+      'scrollbar-track',
+      'scrollbar-thumb',
+      'scrollbar-thumb-hover',
+      'glass',
+      'focus',
+      'spotlight-core',
+      'spotlight-mid',
+      'razetti-accent',
+    ]) {
+      expect(lightToken(name), `light christmas ${name}`).not.toBe('')
+    }
+
+    expect(lightToken('background')).toBe('#f7f4ec')
+    expect(lightToken('surface-card')).toBe('#fcfbf7')
+    expect(lightToken('accent')).toBe('#0e6245')
+    expect(lightToken('accent-contrast')).toBe('#fcfbf7')
+
+    for (const background of [lightToken('background'), lightToken('surface-card')]) {
+      for (const foreground of [
+        'foreground',
+        'foreground-soft',
+        'muted',
+        'accent',
+        'festive-accent',
+        'razetti-accent',
+      ]) {
+        expect(
+          contrastRatio(lightToken(foreground), background),
+          `light ${foreground} on ${background}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+
+    expect(
+      contrastRatio(lightToken('accent-contrast'), lightToken('accent')),
+    ).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrastRatio(lightToken('scrollbar-thumb'), lightToken('scrollbar-track')),
+    ).toBeGreaterThanOrEqual(3)
   })
 
   it('keeps every christmas animation inside no-preference and starts with no transition', () => {

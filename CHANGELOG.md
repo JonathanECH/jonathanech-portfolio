@@ -7,6 +7,23 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-02
+
+### Added
+
+- **Variante navideña clara (`[data-theme='christmas'].light` en `src/styles/main.css`):** paleta diurna *Winter Ivory, Noble Fir & Gilded Holly* (`#F7F4EC` / `#FCFBF7`, tinta pino `#0C2119`, acento abeto `#0E6245`, insignia carmesí `#B42338`, `color-scheme: light`) con contraste WCAG AA/AAA verificado en texto y controles, más tokens decorativos `--ech-xmas-gold` y `--ech-xmas-flake` para conservar esferas doradas y copos de escarcha sobre fondo claro.
+
+### Changed
+
+- **Selector Oscuro / Claro / Sistema funcional en modo navideño (`index.html`, `src/composables/usePreferences.ts`, `vercel.json`):** el visitante puede alternar entre las variantes navideñas oscura y clara sin parpadeo antes del primer pintado (`theme-color` `#071410` en oscuro y `#F7F4EC` en claro), conservando su preferencia en `localStorage` y manteniendo sincronizado el hash SHA-256 de la CSP.
+- **Pruebas de contrato (`src/styles/theme.spec.ts`, `src/composables/usePreferences.spec.ts`, `src/app-ssg.spec.ts`):** cobertura del set completo de tokens, contraste WCAG AA (`≥4.5:1` texto, `≥3:1` scrollbar) y cambio reactivo entre variantes navideñas.
+
+### Verificación
+
+- `pnpm verify`: `vue-tsc` + `tsc` OK, `eslint .` con **0 errores y 0 warnings**, **159/159** pruebas en **19** archivos y build `vite-ssg` correcto (11 páginas).
+- `pnpm --dir worker test`: **19/19** pruebas OK.
+- Tag anotado `v1.6.0` preparado para la release.
+
 ## [1.5.3] - 2026-11-29
 
 ### Added

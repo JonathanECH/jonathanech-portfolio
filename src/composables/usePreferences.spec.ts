@@ -33,14 +33,26 @@ async function loadPreferences(cookie: string, storedTheme: string) {
   vi.stubGlobal('navigator', { language: 'es-VE' })
 
   const { nextTick } = await import('vue')
-  const { CHRISTMAS_THEME_COLOR, initPreferences, setTheme } = await import(
-    '@/composables/usePreferences'
-  )
+  const {
+    CHRISTMAS_LIGHT_THEME_COLOR,
+    CHRISTMAS_THEME_COLOR,
+    initPreferences,
+    setTheme,
+  } = await import('@/composables/usePreferences')
 
   initPreferences()
   await nextTick()
 
-  return { root, themeColor, setItem, getItem, setTheme, nextTick, CHRISTMAS_THEME_COLOR }
+  return {
+    root,
+    themeColor,
+    setItem,
+    getItem,
+    setTheme,
+    nextTick,
+    CHRISTMAS_THEME_COLOR,
+    CHRISTMAS_LIGHT_THEME_COLOR,
+  }
 }
 
 describe('usePreferences with the worker-managed theme', () => {
@@ -53,23 +65,32 @@ describe('usePreferences with the worker-managed theme', () => {
     vi.restoreAllMocks()
   })
 
-  it('keeps christmas even when the visitor switches dark or light', async () => {
+  it('switches between the light and dark christmas variants when the visitor changes theme', async () => {
     const context = await loadPreferences('ech_theme=christmas', 'light')
 
     expect(context.root.dataset.theme).toBe('christmas')
     expect(context.CHRISTMAS_THEME_COLOR).toBe('#071410')
-    expect(context.themeColor.content).toBe(context.CHRISTMAS_THEME_COLOR)
-    expect(context.root.classList.remove).toHaveBeenCalledWith('dark', 'light')
+    expect(context.CHRISTMAS_LIGHT_THEME_COLOR).toBe('#F7F4EC')
+    expect(context.themeColor.content).toBe(context.CHRISTMAS_LIGHT_THEME_COLOR)
+    expect(context.root.classList.toggle).toHaveBeenCalledWith('light', true)
+    expect(context.root.classList.toggle).toHaveBeenCalledWith('dark', false)
 
     context.setTheme('dark')
     await context.nextTick()
     expect(context.root.dataset.theme).toBe('christmas')
-    expect(context.root.classList.toggle).not.toHaveBeenCalledWith('dark', true)
+    expect(context.themeColor.content).toBe(context.CHRISTMAS_THEME_COLOR)
+    expect(context.root.classList.toggle).toHaveBeenLastCalledWith('light', false)
+    expect(context.root.classList.toggle).toHaveBeenCalledWith('dark', true)
+    expect(context.setItem).toHaveBeenCalledWith(
+      'ech:preferences',
+      JSON.stringify({ theme: 'dark', locale: 'es' }),
+    )
 
     context.setTheme('light')
     await context.nextTick()
     expect(context.root.dataset.theme).toBe('christmas')
-    expect(context.root.classList.toggle).not.toHaveBeenCalledWith('light', true)
+    expect(context.themeColor.content).toBe(context.CHRISTMAS_LIGHT_THEME_COLOR)
+    expect(context.root.classList.toggle).toHaveBeenLastCalledWith('light', true)
   })
 
   it('restores the stored preference while the worker cookie is default', async () => {
