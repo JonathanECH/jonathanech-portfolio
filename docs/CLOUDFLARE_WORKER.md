@@ -158,8 +158,9 @@ con `noindex`/`aria-live` y `llms.txt` servido con su caché de una hora.
 
 Después abre `https://jonathanech.dev/admin/theme`, introduce el token y prueba:
 
-1. **Navideño** → `204` y, al recargar, `ech_theme=christmas` con el tema oscuro
-   verdoso aplicado antes del primer paint (`theme-color: #071410`), sin flash.
+1. **Navideño** → `204` y, al recargar, `ech_theme=christmas` con la variante
+   navideña oscura (`theme-color: #071410`) o clara (`theme-color: #F7F4EC`) según
+   la preferencia del visitante, aplicada antes del primer paint y sin flash.
 2. **Predeterminado** → `ech_theme=default` y cada visitante recupera su
    preferencia guardada en `ech:preferences`.
 3. Comprueba en móvil que la guirnalda no deforma los bombillos y que sube con

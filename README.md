@@ -126,8 +126,9 @@ Resultado: `/proyectos/<slug>` y `/en/proyectos/<slug>` se publican como HTML es
 
 - **Modo oscuro (*Obsidian Cyber*):** fondo `#0b0e14`, acento cian `#00e5ff`.
 - **Modo claro (*Soft Cyber*):** fondo `#edf0f8`, superficies `#f5f7fa`, acento `#109ab6` con texto de acento en blanco.
+- **Edición navideña (*Midnight Pine & Gold* / *Winter Ivory & Noble Fir*):** activada globalmente por cookie `ech_theme=christmas` del Worker con variantes oscura (`#071410` / `#f5c96b`) y clara (`#f7f4ec` / `#0e6245`), respetando la elección Oscuro / Claro / Sistema del visitante.
 - **Acento de caso (Clínica Razetti):** token `--ech-razetti-accent`, `#0f766e` en claro y `#5eead4` en oscuro, para mantener contraste suficiente en ambos temas.
-- **Anti-flash:** script síncrono en `index.html` que aplica la cookie `ech_theme` del Worker antes que `localStorage` / `prefers-color-scheme`, y actualiza `theme-color` antes del primer render.
+- **Anti-flash:** script síncrono en `index.html` que aplica la cookie `ech_theme` del Worker junto con la preferencia `dark`/`light` de `localStorage` / `prefers-color-scheme`, y actualiza `theme-color` antes del primer render.
 
 ### 4. Componentes accesibles sin dependencias UI externas
 
@@ -328,10 +329,10 @@ cd worker && pnpm install && pnpm test && pnpm typecheck && pnpm dev
 
 ## Control de calidad y publicación
 
-- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**158/158 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
+- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**159/159 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
 - **Fase 0 del CMS integrada en `main`** (PR #19, 2026-11-24): métricas de auditoría retiradas del sitio y tema navideño controlado solo por el admin mediante Worker + KV, sin opción pública en `SettingsMenu` ni claves nuevas en i18n.
-- Release actual: **v1.5.3** (2026-11-29), animación de salida en tarjetas de tecnologías (`reveal-stack-exit`), ajuste de `view()` en `#stack` y `#contacto`, actualización de `reveal.spec.ts` y del CV.
-- Release anterior: **v1.5.2** (2026-11-28), configuración de ESLint + Prettier (`prettier-plugin-tailwindcss`), `noUncheckedIndexedAccess` en TypeScript y extracción de `useParticleField`, `CtaLink` e `IconButton`. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
+- Release actual: **v1.6.0** (2026-12-02), variante navideña clara (`[data-theme='christmas'].light`) con contraste WCAG AA/AAA y selector Oscuro / Claro / Sistema activo durante la edición estacional.
+- Release anterior: **v1.5.3** (2026-11-29), animación de salida en tarjetas de tecnologías (`reveal-stack-exit`), ajuste de `view()` en `#stack` y `#contacto`, actualización de `reveal.spec.ts` y del CV. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
 - Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md); procedimientos de mantenimiento, tags, dependencias, monitoreo y rollback en [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 - Antes de publicar se revisa `git status`, se confirma que `main` no tiene cambios locales pendientes y se hace push a `origin/main` con `--follow-tags`; la rama está desplegada en producción.
 - El detalle de las mejoras, su trazabilidad y la validación previa al despliegue está en [`docs/AUDIT_AND_ROADMAP.md`](docs/AUDIT_AND_ROADMAP.md).
