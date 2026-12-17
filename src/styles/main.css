@@ -315,7 +315,7 @@ html[data-theme='christmas'] .xmas-badge {
 
   @keyframes xmas-fall {
     from {
-      transform: translateY(-10vh) rotate(0deg);
+      transform: translateY(-10vh) translateX(0) rotate(0deg);
       opacity: 0;
     }
     10%,
@@ -323,8 +323,18 @@ html[data-theme='christmas'] .xmas-badge {
       opacity: var(--flake-opacity, 0.6);
     }
     to {
-      transform: translateY(110vh) rotate(360deg);
+      transform: translateY(110vh) translateX(var(--flake-drift, 0px))
+        rotate(var(--flake-rotate, 360deg));
       opacity: 0;
+    }
+  }
+
+  @keyframes xmas-flake-sway {
+    from {
+      transform: translateX(calc(var(--flake-sway, 14px) * -1));
+    }
+    to {
+      transform: translateX(var(--flake-sway, 14px));
     }
   }
 
@@ -344,6 +354,11 @@ html[data-theme='christmas'] .xmas-badge {
 
   html[data-theme='christmas'] .xmas-flake {
     animation: xmas-fall var(--flake-duration) linear var(--flake-delay) infinite;
+  }
+
+  html[data-theme='christmas'] .xmas-flake-svg {
+    animation: xmas-flake-sway var(--flake-sway-duration, 5s) ease-in-out var(--flake-delay)
+      infinite alternate;
   }
 }
 
