@@ -331,8 +331,8 @@ cd worker && pnpm install && pnpm test && pnpm typecheck && pnpm dev
 
 - `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**159/159 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
 - **Fase 0 del CMS integrada en `main`** (PR #19, 2026-11-24): métricas de auditoría retiradas del sitio y tema navideño controlado solo por el admin mediante Worker + KV, sin opción pública en `SettingsMenu` ni claves nuevas en i18n.
-- Release actual: **v1.6.0** (2026-12-02), variante navideña clara (`[data-theme='christmas'].light`) con contraste WCAG AA/AAA y selector Oscuro / Claro / Sistema activo durante la edición estacional.
-- Release anterior: **v1.5.3** (2026-11-29), animación de salida en tarjetas de tecnologías (`reveal-stack-exit`), ajuste de `view()` en `#stack` y `#contacto`, actualización de `reveal.spec.ts` y del CV. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
+- Release actual: **v1.6.2** (2026-12-17), copos de nieve navideños con posición/tamaño aleatorio acotado (`5px`–`14px`), origen bajo el navbar (`top-18 z-30`), deriva diagonal y balanceo sinusoidal en el compositor.
+- Release anterior: **v1.6.0** (2026-12-02), variante navideña clara (`[data-theme='christmas'].light`) con contraste WCAG AA/AAA y selector Oscuro / Claro / Sistema activo durante la edición estacional. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
 - Historial de cambios en [`CHANGELOG.md`](CHANGELOG.md); procedimientos de mantenimiento, tags, dependencias, monitoreo y rollback en [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 - Antes de publicar se revisa `git status`, se confirma que `main` no tiene cambios locales pendientes y se hace push a `origin/main` con `--follow-tags`; la rama está desplegada en producción.
 - El detalle de las mejoras, su trazabilidad y la validación previa al despliegue está en [`docs/AUDIT_AND_ROADMAP.md`](docs/AUDIT_AND_ROADMAP.md).

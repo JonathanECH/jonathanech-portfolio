@@ -7,6 +7,24 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-17
+
+### Added
+
+- **Caída de nieve aleatoria y orgánica (`src/components/ui/ChristmasSnowfall.vue`, `src/styles/main.css`):**
+  - Aleatorización en `onMounted()` de posición horizontal (`left`), tamaño acotado (`MIN_FLAKE_SIZE = 5` a `MAX_FLAKE_SIZE = 14`), opacidad, duración, fase (`delay`), deriva diagonal (`--flake-drift`), rotación bidireccional (`--flake-rotate`) y balanceo sinusoidal (`--flake-sway`, `--flake-sway-duration`) manteniendo `DEFAULT_SNOWFLAKES` determinista para SSR/hidratación.
+  - Nueva animación `@keyframes xmas-flake-sway` sobre `.xmas-flake-svg` combinada con `@keyframes xmas-fall` en `.xmas-flake` (ambas 100% en el compositor bajo `prefers-reduced-motion: no-preference`).
+
+### Changed
+
+- **Capas y origen de la nieve (`src/components/ui/ChristmasSnowfall.vue`):** contenedor ajustado a `inset-x-0 bottom-0 top-18 z-30` con `top: 0px` en cada copo, de modo que los copos nacen desde debajo del navbar/guirnalda, flotan sobre el contenido y permanecen debajo del navbar (`z-50`), drawer móvil (`z-40`) y modales nativos `<dialog>` (*Top Layer*).
+- **Pruebas de contrato (`src/styles/theme.spec.ts`):** validación de hidratación determinista (`DEFAULT_SNOWFLAKES`), aleatorización diferida en `onMounted` y límites de tamaño `5px`–`14px`.
+
+### Verificación
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` (`159/159` pruebas en `19` archivos) y `vite-ssg build` (`11` páginas) OK.
+- Tag anotado `v1.6.2` preparado para la release.
+
 ## [1.6.0] - 2026-12-02
 
 ### Added
