@@ -259,7 +259,10 @@ describe('christmas theme tokens', () => {
     expect(heroSource).toContain('xmas-badge')
     expect(appSource).toContain('<ChristmasSnowfall />')
     expect(snowfallSource).toContain('aria-hidden="true"')
-    expect(snowfallSource).not.toContain('Math.random')
+    expect(snowfallSource).toContain('ref<readonly Snowflake[]>(DEFAULT_SNOWFLAKES)')
+    expect(snowfallSource).toMatch(/onMounted\(\(\) => \{\s*snowflakes\.value = createRandomSnowflakes\(\)\s*\}\)/)
+    expect(snowfallSource).toContain('const MIN_FLAKE_SIZE = 5')
+    expect(snowfallSource).toContain('const MAX_FLAKE_SIZE = 14')
     expect(snowfallSource.match(/duration: '/g)).toHaveLength(16)
   })
 
