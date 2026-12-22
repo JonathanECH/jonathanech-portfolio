@@ -17,6 +17,7 @@ const HTML_CACHE_CONTROL = 'private, no-cache'
 // Mobile browsers drop session cookies when the tab is closed; keep the admin choice.
 const THEME_COOKIE_MAX_AGE = 31536000
 const MAX_THEME_BODY_BYTES = 512
+const MAX_INSIGHTS_BODY_BYTES = 32 * 1024
 
 const BASE_SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
@@ -115,6 +116,53 @@ function isHtml(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').toLowerCase().includes('text/html')
 }
 
+async function readBoundedBody(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; body: Uint8Array } | { ok: false }> {
+  const contentLengthHeader = request.headers.get('content-length')
+  if (contentLengthHeader !== null) {
+    const contentLength = Number(contentLengthHeader)
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      return { ok: false }
+    }
+  }
+
+  if (!request.body) {
+    return { ok: true, body: new Uint8Array(0) }
+  }
+
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) {
+        break
+      }
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel()
+        return { ok: false }
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  return { ok: true, body: merged }
+}
+
 async function proxy(request: Request, env: Env): Promise<Response> {
   const allowedOrigin = new URL(env.PUBLIC_SITE_ORIGIN ?? 'https://jonathanech.dev')
   const incoming = new URL(request.url)
@@ -136,8 +184,14 @@ async function proxy(request: Request, env: Env): Promise<Response> {
   headers.delete('authorization')
   headers.delete('cookie')
 
-  const body =
-    request.method === 'GET' || request.method === 'HEAD' ? null : await request.arrayBuffer()
+  let body: BodyInit | null = null
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const result = await readBoundedBody(request, MAX_INSIGHTS_BODY_BYTES)
+    if (!result.ok) {
+      return invalidThemeResponse(413, 'Payload too large')
+    }
+    body = result.body
+  }
 
   const upstream = new Request(target.toString(), {
     method: request.method,

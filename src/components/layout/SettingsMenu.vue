@@ -206,16 +206,18 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.settings-enter-active,
-.settings-leave-active {
-  transition:
-    opacity 150ms var(--ease-out),
-    transform 150ms var(--ease-out);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-enter-active,
+  .settings-leave-active {
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
 
-.settings-enter-from,
-.settings-leave-to {
-  opacity: 0;
-  transform: translateY(-6px) scale(0.98);
+  .settings-enter-from,
+  .settings-leave-to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
 }
 </style>

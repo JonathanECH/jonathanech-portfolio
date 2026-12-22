@@ -597,7 +597,7 @@ const projects: readonly Project[] = [
           'Branch CRUD with search, status filters and superadmin password confirmation for critical updates.',
         path: 'admin/sucursales',
         badges: ['RBAC', 'Isolation', 'Confirmation'],
-        image: '/projects/gestor-multisucursal/surcusales-gestor-multisucursal.webp',
+        image: '/projects/gestor-multisucursal/sucursales-gestor-multisucursal.webp',
         alt: 'Branch management table with status filters and password-protected actions',
       },
       {

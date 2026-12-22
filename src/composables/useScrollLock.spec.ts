@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { lockPageScroll, unlockPageScroll } from '@/composables/useScrollLock'
+import { effectScope, nextTick, ref } from 'vue'
+import { lockPageScroll, unlockPageScroll, useScrollLock } from '@/composables/useScrollLock'
 
 const bodyStyle = { overflow: '', paddingRight: '' }
 
@@ -57,5 +58,27 @@ describe('page scroll lock', () => {
 
     expect(bodyStyle.overflow).toBe('')
     expect(bodyStyle.paddingRight).toBe('')
+  })
+
+  it('keeps the lock count balanced across multiple useScrollLock instances', async () => {
+    const firstLocked = ref(true)
+    const secondLocked = ref(false)
+    const firstScope = effectScope()
+    const secondScope = effectScope()
+
+    firstScope.run(() => useScrollLock(firstLocked))
+    secondScope.run(() => useScrollLock(secondLocked))
+
+    expect(bodyStyle.overflow).toBe('hidden')
+
+    secondScope.stop()
+    expect(bodyStyle.overflow).toBe('hidden')
+
+    firstLocked.value = false
+    await nextTick()
+    expect(bodyStyle.overflow).toBe('')
+
+    firstScope.stop()
+    expect(bodyStyle.overflow).toBe('')
   })
 })

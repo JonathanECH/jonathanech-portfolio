@@ -10,10 +10,6 @@ const props = defineProps<{ project: Project }>()
 const { t } = useI18n()
 const { withLocale } = useLocalizedPath()
 
-const accentStyle = computed<Record<string, string>>(() => ({
-  '--project-accent': props.project.accent,
-}))
-
 const metaChips = computed<readonly { label: string; value: string }[]>(() => [
   { label: t('detail.role'), value: props.project.role },
   { label: t('detail.client'), value: props.project.client },
@@ -24,7 +20,6 @@ const metaChips = computed<readonly { label: string; value: string }[]>(() => [
 <template>
   <header
     class="relative isolate overflow-hidden border-b border-border"
-    :style="accentStyle"
   >
     <div
       class="pointer-events-none absolute inset-0 -z-10 bg-grid-fine opacity-70"
@@ -157,7 +152,7 @@ const metaChips = computed<readonly { label: string; value: string }[]>(() => [
             <ArrowUpRight
               :size="15"
               aria-hidden="true"
-              class="transition-transform duration-200 motion-safe:group-motion-safe:hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+              class="transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
             />
             <span class="sr-only">{{ t('detail.opensNewTab') }}</span>
           </a>

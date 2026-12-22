@@ -170,6 +170,47 @@ describe('portfolio data integrity', () => {
     expect(contrastRatio(lightAccent, '#edf0f8')).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(lightAccent, '#f5f7fa')).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('keeps the Gestor Multisucursal accent legible in both themes and locales', () => {
+    const css = readFileSync(
+      fileURLToPath(new URL('../styles/main.css', import.meta.url)),
+      'utf8',
+    )
+    const accentFor = (selector: string): string => {
+      const block = css.match(new RegExp(`${selector}\\s*\\{([\\s\\S]*?)\\}`))?.[1] ?? ''
+      return block.match(/--ech-multisucursal-accent:\s*(#[0-9a-f]{6})/i)?.[1] ?? ''
+    }
+    const relativeLuminance = (hex: string): number => {
+      const [r = 0, g = 0, b = 0] = hex
+        .slice(1)
+        .match(/../g)!
+        .map((value) => parseInt(value, 16) / 255)
+        .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contrastRatio = (hex: string, background: string): number => {
+      const l1 = relativeLuminance(hex)
+      const l2 = relativeLuminance(background)
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+    }
+
+    for (const localeProjects of [projects, enContent.projects]) {
+      expect(localeProjects.find((project) => project.slug === 'gestor-multisucursal')?.accent).toBe(
+        'var(--ech-multisucursal-accent)',
+      )
+    }
+
+    const darkAccent = accentFor(':root')
+    const lightAccent = accentFor('\\.light')
+
+    expect(darkAccent).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(lightAccent).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(contrastRatio(darkAccent, '#0b0e14')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(darkAccent, '#161a24')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(lightAccent, '#edf0f8')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(lightAccent, '#f5f7fa')).toBeGreaterThanOrEqual(4.5)
+  })
 })
 
 describe('portfolio store', () => {

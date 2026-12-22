@@ -808,7 +808,7 @@ export const projects: readonly Project[] = [
           'CRUD de sedes con buscador, filtros por estado y confirmación mediante contraseña de superadmin para cambios críticos.',
         path: 'admin/sucursales',
         badges: ['RBAC', 'Aislamiento', 'Confirmación'],
-        image: '/projects/gestor-multisucursal/surcusales-gestor-multisucursal.webp',
+        image: '/projects/gestor-multisucursal/sucursales-gestor-multisucursal.webp',
         alt: 'Listado y administración de sucursales con filtros de estado y acciones protegidas',
       },
       {

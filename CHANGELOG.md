@@ -7,6 +7,35 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+
+- **Caso de estudio Gestor Multisucursal y tarjetas OG (`public/projects/`):**
+  - Añadido `og-gestor-multisucursal.jpg` (`1200×630`) y actualizadas las tarjetas sociales `og-clima-vue.jpg`, `og-gestion-medica.jpg`, `og-tilyshop-inventory.jpg` y `og-erp-contable.jpg` (convertido desde `2400×1260` `1.43 MB` a `1200×630` `98 KB`).
+  - Pruebas de contraste WCAG AA para `--ech-multisucursal-accent` en `src/styles/theme.spec.ts` y `src/stores/portfolio.spec.ts`.
+  - Test de paridad de metadatos invariantes ES/EN en `src/i18n/i18n.spec.ts`.
+  - Pruebas de balanceo de `useScrollLock` en múltiples instancias (`src/composables/useScrollLock.spec.ts`), normalización de barras repetidas (`src/utils/localized-path.spec.ts`), cabecera HSTS (`src/security-headers.spec.ts`) y límite de cuerpo en `POST /_vercel/insights/*` (`worker/src/index.spec.ts`).
+
+### Security
+
+- **Límite anti-DoS en Cloudflare Worker (`worker/src/index.ts`):** `readBoundedBody` impone un tope de `32 KB` (`MAX_INSIGHTS_BODY_BYTES`) en `POST /_vercel/insights/*` antes de reenviar al origen, devolviendo `413` si se excede.
+- **HSTS global (`vercel.json`):** añadida la cabecera `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` en `/(.*)`.
+- **Endurecimiento CI/CD (`.github/workflows/verify.yml`, `.github/dependabot.yml`):** declarados permisos explícitos `contents: read`, agregada la verificación de `worker/` (`typecheck` y `test`) y configurada vigilancia semanal de Dependabot para `/worker`.
+- **Normalización de rutas (`src/utils/localized-path.ts`):** colapso de barras iniciales repetidas (`//ejemplo.com` → `/ejemplo.com`) para evitar navegaciones malformadas.
+
+### Changed & Fixed
+
+- **Accesibilidad de movimiento (`prefers-reduced-motion`):** transiciones `<style scoped>` envueltas en `@media (prefers-reduced-motion: no-preference)` en `GalleryLightbox.vue`, `ProjectQuickModal.vue`, `SettingsMenu.vue`, `ProjectGallery.vue`, `TechEcosystem.vue` y `AppNavbar.vue` (+ `motion-reduce:transition-none`).
+- **Scroll lock seguro (`src/composables/useScrollLock.ts`):** seguimiento de `ownsLock` por instancia y migración de `onUnmounted` a `onScopeDispose`.
+- **Lightbox (`src/components/detail/GalleryLightbox.vue`):** `autofocus` movido al botón de cierre (`X`), eliminado `transform-origin` de `transition` y `will-change-transform` activado solo durante arrastre o zoom.
+- **Semántica HTML y Tailwind (`ProjectHeader.vue`, `ProjectCard.vue`):** corregida variante inválida a `motion-safe:group-hover:-translate-y-0.5` y movido el badge de auditoría fuera de `</dl>`.
+- **Targets táctiles y compositor (`ProjectGallery.vue`, `AppNavbar.vue`, `src/styles/main.css`):** flechas móviles `h-10 w-10` y hitbox `h-7 px-1` en los indicadores de galería; subrayado activo de navbar con `scale-x-0/100`; `@keyframes pulse-dot` migrado de `box-shadow` a `opacity` + `scale`.
+- **Limpieza y consistencia:** `--project-accent` centralizado en `ProjectDetailView.vue` (eliminado de 4 componentes hijos); normalizado `surcusales-gestor-multisucursal.webp` → `sucursales-gestor-multisucursal.webp`; eliminadas 9 claves i18n huérfanas en `es.ts` y `en.ts`; actualizado `README.md` (5 casos de estudio, 13 páginas SSG, 163 tests en frontend y 20 en `worker/`).
+
+### Verificación
+
+- `pnpm verify`: `vue-tsc` + `tsc` OK, `eslint .` OK, `163/163` pruebas en `19` archivos y build `vite-ssg` OK (`13` páginas).
+- `pnpm --dir worker typecheck && pnpm --dir worker test`: `20/20` pruebas OK.
+
 ## [1.6.2] - 2026-12-17
 
 ### Added

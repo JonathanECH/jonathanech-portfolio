@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Activity, Check, Database, Layers } from '@lucide/vue'
 import type { Component } from 'vue'
 import SectionHeading from '@/components/ui/SectionHeading.vue'
 import { useI18n } from '@/i18n'
 import type { ModuleIcon, Project } from '@/types/portfolio'
 
-const props = defineProps<{ project: Project }>()
+defineProps<{ project: Project }>()
 const { t } = useI18n()
-
-const accentStyle = computed<Record<string, string>>(() => ({
-  '--project-accent': props.project.accent,
-}))
 
 const moduleIcons: Record<ModuleIcon, Component> = {
   reactivity: Layers,
@@ -32,7 +27,6 @@ function formatCounter(index: number, total: number): string {
   <section
     class="mx-auto w-full max-w-7xl px-5 pb-16 sm:px-6 sm:pb-20 lg:px-12"
     :aria-label="t('detail.architectureAria')"
-    :style="accentStyle"
   >
     <div class="mb-8 flex items-center gap-3">
       <span

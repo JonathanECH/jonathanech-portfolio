@@ -390,11 +390,11 @@ html[data-theme='christmas'] .xmas-badge {
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(var(--ech-accent-rgb), 0.35);
+    transform: scale(1);
   }
   50% {
-    opacity: 0.55;
-    box-shadow: 0 0 0 5px rgba(var(--ech-accent-rgb), 0);
+    opacity: 0.45;
+    transform: scale(0.92);
   }
 }
 

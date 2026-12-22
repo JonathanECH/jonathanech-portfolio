@@ -11,15 +11,19 @@ export function isEnglishPath(path: string): boolean {
  * Paths are expected without query or hash; callers append fragments themselves.
  */
 export function localizedPath(path: string, locale: ResolvedLocale): string {
+  const normalized = path.replace(/^\/+/, '/')
   if (locale === 'en') {
-    if (path === '/') {
+    if (normalized === '/') {
       return EN_PATH_PREFIX
     }
-    return isEnglishPath(path) ? path : `${EN_PATH_PREFIX}${path}`
+    return isEnglishPath(normalized) ? normalized : `${EN_PATH_PREFIX}${normalized}`
   }
 
-  if (path === EN_PATH_PREFIX) {
+  if (normalized === EN_PATH_PREFIX) {
     return '/'
   }
-  return path.startsWith(`${EN_PATH_PREFIX}/`) ? path.slice(EN_PATH_PREFIX.length) : path
+  const stripped = normalized.startsWith(`${EN_PATH_PREFIX}/`)
+    ? normalized.slice(EN_PATH_PREFIX.length)
+    : normalized
+  return stripped.replace(/^\/+/, '/')
 }

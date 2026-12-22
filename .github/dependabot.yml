@@ -22,6 +22,28 @@ updates:
         update-types:
           - "version-update:semver-major"
 
+  - package-ecosystem: npm
+    directory: "/worker"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Caracas
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(worker-deps)"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

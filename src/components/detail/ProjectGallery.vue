@@ -273,7 +273,7 @@ function announceCurrent(): void {
 
       <button
         type="button"
-        class="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-sm border border-border bg-background/80 text-foreground/80 backdrop-blur-md interactive-transition hover:border-accent-hover/70 hover:text-accent-hover motion-safe:active:scale-95 sm:left-4 sm:h-10 sm:w-10"
+        class="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm border border-border bg-background/80 text-foreground/80 backdrop-blur-md interactive-transition hover:border-accent-hover/70 hover:text-accent-hover motion-safe:active:scale-95 sm:left-4"
         :aria-label="t('gallery.previous')"
         @click="handlePrev"
       >
@@ -282,7 +282,7 @@ function announceCurrent(): void {
 
       <button
         type="button"
-        class="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-sm border border-border bg-background/80 text-foreground/80 backdrop-blur-md interactive-transition hover:border-accent-hover/70 hover:text-accent-hover motion-safe:active:scale-95 sm:right-4 sm:h-10 sm:w-10"
+        class="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm border border-border bg-background/80 text-foreground/80 backdrop-blur-md interactive-transition hover:border-accent-hover/70 hover:text-accent-hover motion-safe:active:scale-95 sm:right-4"
         :aria-label="t('gallery.next')"
         @click="handleNext"
       >
@@ -290,19 +290,23 @@ function announceCurrent(): void {
       </button>
 
       <div
-        class="absolute right-2 top-2 z-20 flex items-center gap-1.5 rounded-sm border border-border bg-background/80 px-2 py-1.5 backdrop-blur-md sm:right-3 sm:top-3"
+        class="absolute right-2 top-2 z-20 flex items-center rounded-sm border border-border bg-background/80 px-1 backdrop-blur-md sm:right-3 sm:top-3"
       >
         <button
           v-for="(slide, index) in gallerySlides"
           :key="slide.id"
           type="button"
-          class="h-1.5 rounded-full interactive-transition"
-          :class="index === activeIndex ? 'w-6' : 'w-2 bg-foreground/25 hover:bg-foreground/50'"
-          :style="index === activeIndex ? { backgroundColor: project.accent } : undefined"
+          class="group flex h-7 items-center px-1 cursor-pointer"
           :aria-label="t('gallery.goTo', { index: index + 1, title: slide.title })"
           :aria-current="index === activeIndex ? 'true' : 'false'"
           @click="handleGoTo(index)"
-        />
+        >
+          <span
+            class="block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none"
+            :class="index === activeIndex ? 'w-6' : 'w-2 bg-foreground/25 group-hover:bg-foreground/50'"
+            :style="index === activeIndex ? { backgroundColor: project.accent } : undefined"
+          />
+        </button>
       </div>
     </div>
 
@@ -343,24 +347,26 @@ function announceCurrent(): void {
 </template>
 
 <style scoped>
-.gallery-slide-enter-active,
-.gallery-slide-leave-active {
-  transition:
-    opacity 420ms ease,
-    transform 420ms ease;
-}
-
-.gallery-slide-enter-from {
-  opacity: 0;
-  transform: scale(1.02);
-}
-
-.gallery-slide-leave-to {
-  opacity: 0;
-  transform: scale(0.99);
-}
-
 .gallery-slide-leave-active {
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-slide-enter-active,
+  .gallery-slide-leave-active {
+    transition:
+      opacity 420ms ease,
+      transform 420ms ease;
+  }
+
+  .gallery-slide-enter-from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  .gallery-slide-leave-to {
+    opacity: 0;
+    transform: scale(0.99);
+  }
 }
 </style>

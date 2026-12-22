@@ -19,4 +19,10 @@ describe('localized paths', () => {
     expect(isEnglishPath('/en/proyectos/clima-vue')).toBe(true)
     expect(isEnglishPath('/enough')).toBe(false)
   })
+
+  it('normalizes repeated leading slashes to prevent malformed navigation', () => {
+    expect(localizedPath('//ejemplo.com', 'en')).toBe('/en/ejemplo.com')
+    expect(localizedPath('/en//ejemplo.com', 'es')).toBe('/ejemplo.com')
+    expect(localizedPath('///', 'en')).toBe('/en')
+  })
 })

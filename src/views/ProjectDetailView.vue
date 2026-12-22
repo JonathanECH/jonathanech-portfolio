@@ -24,7 +24,7 @@ const galleryCode = computed(() => t('detail.galleryCode'))
 </script>
 
 <template>
-  <article v-if="project" class="relative">
+  <article v-if="project" class="relative" :style="{ '--project-accent': project.accent }">
     <ProjectHeader :project="project" />
     <ProjectSpecs :project="project" />
 

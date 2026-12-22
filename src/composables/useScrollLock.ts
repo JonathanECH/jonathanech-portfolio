@@ -1,4 +1,4 @@
-import { onUnmounted, watch, type Ref } from 'vue'
+import { onScopeDispose, watch, type Ref } from 'vue'
 
 /**
  * Native modal dialogs make the page inert but do not remove its scrollbar in
@@ -42,21 +42,26 @@ export function unlockPageScroll(): void {
 }
 
 export function useScrollLock(locked: Ref<boolean>): void {
+  let ownsLock = false
+
   watch(
     locked,
-    (isLocked, wasLocked) => {
-      if (isLocked === wasLocked) {
-        return
-      }
-
-      if (isLocked) {
+    (isLocked) => {
+      if (isLocked && !ownsLock) {
         lockPageScroll()
-      } else {
+        ownsLock = true
+      } else if (!isLocked && ownsLock) {
         unlockPageScroll()
+        ownsLock = false
       }
     },
     { immediate: true },
   )
 
-  onUnmounted(unlockPageScroll)
+  onScopeDispose(() => {
+    if (ownsLock) {
+      unlockPageScroll()
+      ownsLock = false
+    }
+  })
 }

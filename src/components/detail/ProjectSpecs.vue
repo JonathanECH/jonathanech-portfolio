@@ -12,10 +12,6 @@ interface SpecItem {
   readonly detail: string
 }
 
-const accentStyle = computed<Record<string, string>>(() => ({
-  '--project-accent': props.project.accent,
-}))
-
 const specs = computed<readonly SpecItem[]>(() => [
   {
     label: t('detail.role'),
@@ -44,7 +40,6 @@ const specs = computed<readonly SpecItem[]>(() => [
   <section
     class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-6 sm:py-12 lg:px-12"
     aria-labelledby="project-specs-title"
-    :style="accentStyle"
   >
     <h2 id="project-specs-title" class="sr-only">{{ t('detail.specsTitle') }}</h2>
 

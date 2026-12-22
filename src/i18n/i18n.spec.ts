@@ -57,6 +57,28 @@ describe('localized content', () => {
     )
   })
 
+  it('keeps invariant project and contact metadata identical across ES and EN', () => {
+    for (let i = 0; i < esContent.projects.length; i += 1) {
+      const esProject = esContent.projects[i]!
+      const enProject = enContent.projects[i]!
+
+      expect(enProject.slug).toBe(esProject.slug)
+      expect(enProject.year).toBe(esProject.year)
+      expect(enProject.updatedAt).toBe(esProject.updatedAt)
+      expect(enProject.accent).toBe(esProject.accent)
+      expect(enProject.techTags).toEqual(esProject.techTags)
+      expect(enProject.links).toEqual(esProject.links)
+      expect(enProject.liveHost).toBe(esProject.liveHost)
+      expect(enProject.gallery.map((slide) => slide.image)).toEqual(
+        esProject.gallery.map((slide) => slide.image),
+      )
+    }
+
+    expect(enContent.contactChannels.map((c) => ({ href: c.href, rel: c.rel, icon: c.icon }))).toEqual(
+      esContent.contactChannels.map((c) => ({ href: c.href, rel: c.rel, icon: c.icon })),
+    )
+  })
+
   it('keeps the expected content shape', () => {
     for (const content of [esContent, enContent]) {
       expect(content.projects).toHaveLength(5)

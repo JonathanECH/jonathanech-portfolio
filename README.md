@@ -239,6 +239,12 @@ Cada caso de estudio sigue la estructura **Problema → Solución técnica → I
 - **Impacto:** consistencia contable y reportes estructurados.
 - **Vivo:** https://jonathanech.dev/proyectos/erp-contable
 
+### 5. Gestor Multisucursal — Gestión financiera multi-sucursal
+- **Problema:** consolidación manual de ingresos, gastos y conciliación entre múltiples sucursales.
+- **Solución:** SvelteKit, Svelte 5, Express 5, TypeScript y PostgreSQL con aislamiento por sucursal.
+- **Impacto:** operación centralizada y trazabilidad financiera por sede.
+- **Vivo:** https://jonathanech.dev/proyectos/gestor-multisucursal
+
 ---
 
 ## Estructura del proyecto
@@ -329,7 +335,7 @@ cd worker && pnpm install && pnpm test && pnpm typecheck && pnpm dev
 
 ## Control de calidad y publicación
 
-- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**159/159 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (11 páginas). `cd worker && pnpm test` añade **19 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
+- `pnpm verify` ejecuta typecheck estricto (`vue-tsc` + `tsc` con `noUncheckedIndexedAccess`), linting (`eslint .`), la suite de Vitest (**163/163 pruebas** en **19 archivos**, incluyendo `src/security-headers.spec.ts`) y el build estático con `vite-ssg` (13 páginas). `cd worker && pnpm test` añade **20 pruebas** del tema global y endurecimiento de seguridad, y `pnpm typecheck` verifica el Worker.
 - **Fase 0 del CMS integrada en `main`** (PR #19, 2026-11-24): métricas de auditoría retiradas del sitio y tema navideño controlado solo por el admin mediante Worker + KV, sin opción pública en `SettingsMenu` ni claves nuevas en i18n.
 - Release actual: **v1.6.2** (2026-12-17), copos de nieve navideños con posición/tamaño aleatorio acotado (`5px`–`14px`), origen bajo el navbar (`top-18 z-30`), deriva diagonal y balanceo sinusoidal en el compositor.
 - Release anterior: **v1.6.0** (2026-12-02), variante navideña clara (`[data-theme='christmas'].light`) con contraste WCAG AA/AAA y selector Oscuro / Claro / Sistema activo durante la edición estacional. El detalle está en [`CHANGELOG.md`](CHANGELOG.md).
