@@ -84,7 +84,7 @@ const swipeTrackStyle = computed(() => ({
 const imageStyle = computed(() => ({
   ...zoom.transformStyle.value,
   transition: zoom.transitionEnabled.value
-    ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), transform-origin 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+    ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)'
     : 'none',
 }))
 
@@ -277,7 +277,6 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 <IconButton
                   :label="t('gallery.zoomOut')"
                   :disabled="!zoom.canZoomOut.value"
-                  autofocus
                   @click="zoom.zoomOut"
                 >
                   <ZoomOut :size="20" aria-hidden="true" />
@@ -291,7 +290,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                   <ZoomIn :size="20" aria-hidden="true" />
                 </IconButton>
 
-                <IconButton :label="t('gallery.closeFull')" @click="emit('close')">
+                <IconButton :label="t('gallery.closeFull')" autofocus @click="emit('close')">
                   <X :size="20" aria-hidden="true" />
                 </IconButton>
               </div>
@@ -333,7 +332,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 @click="handleStageClick"
               >
                 <div
-                  class="relative flex h-full w-full items-center justify-center will-change-transform"
+                  class="relative flex h-full w-full items-center justify-center"
+                  :class="swipe.isDragging.value ? 'will-change-transform' : ''"
                   :style="swipeTrackStyle"
                 >
                   <div
@@ -353,7 +353,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                     :alt="slide.alt ?? slide.title"
                     draggable="false"
                     decoding="async"
-                    class="block h-auto w-auto max-h-[50vh] max-w-[92vw] select-none rounded-xl border border-border object-contain shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)] will-change-transform sm:max-h-[56vh] sm:max-w-[85vw] lg:max-h-[60vh] lg:max-w-4xl xl:max-h-[64vh] xl:max-w-5xl"
+                    class="block h-auto w-auto max-h-[50vh] max-w-[92vw] select-none rounded-xl border border-border object-contain shadow-[0_24px_70px_-20px_rgba(0,0,0,0.9)] sm:max-h-[56vh] sm:max-w-[85vw] lg:max-h-[60vh] lg:max-w-4xl xl:max-h-[64vh] xl:max-w-5xl"
+                    :class="zoom.isZoomed.value ? 'will-change-transform' : ''"
                     :style="imageStyle"
                     @load="finishImageLoading"
                     @error="finishImageLoading"
@@ -414,27 +415,29 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 </style>
 
 <style scoped>
-.lightbox-enter-active,
-.lightbox-leave-active {
-  transition: opacity 220ms var(--ease-out);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-enter-active,
+  .lightbox-leave-active {
+    transition: opacity 220ms var(--ease-out);
+  }
 
-.lightbox-enter-from,
-.lightbox-leave-to {
-  opacity: 0;
-}
+  .lightbox-enter-from,
+  .lightbox-leave-to {
+    opacity: 0;
+  }
 
-.lightbox-enter-active .lightbox-panel,
-.lightbox-leave-active .lightbox-panel {
-  transition:
-    transform 240ms var(--ease-out),
-    opacity 220ms var(--ease-out);
-}
+  .lightbox-enter-active .lightbox-panel,
+  .lightbox-leave-active .lightbox-panel {
+    transition:
+      transform 240ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
 
-.lightbox-enter-from .lightbox-panel,
-.lightbox-leave-to .lightbox-panel {
-  opacity: 0;
-  transform: scale(0.98);
+  .lightbox-enter-from .lightbox-panel,
+  .lightbox-leave-to .lightbox-panel {
+    opacity: 0;
+    transform: scale(0.98);
+  }
 }
 
 .gallery-hint-pointer {

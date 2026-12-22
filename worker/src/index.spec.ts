@@ -322,6 +322,26 @@ describe('theme worker', () => {
     expect(get).not.toHaveBeenCalled()
   })
 
+  it('rejects oversized payloads on POST /_vercel/insights/* with 413', async () => {
+    const { env } = createEnv('default')
+    const oversized = 'x'.repeat(33 * 1024)
+
+    const response = await worker.fetch(
+      new Request('https://worker.test/_vercel/insights/view', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: oversized,
+      }),
+      env,
+      CONTEXT,
+    )
+
+    expect(response.status).toBe(413)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(originFetch).not.toHaveBeenCalled()
+  })
+
   it('strips Authorization and Cookie headers before forwarding to the static origin', async () => {
     const { env } = createEnv('default')
 

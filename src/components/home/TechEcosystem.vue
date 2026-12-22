@@ -147,33 +147,35 @@ function toggleTechGrid(): void {
 </template>
 
 <style scoped>
-.tech-enter-active {
-  animation: none;
-  transition:
-    opacity 220ms ease,
-    translate 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .tech-enter-active {
+    animation: none;
+    transition:
+      opacity 220ms ease,
+      translate 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      scale 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.tech-enter-from {
-  opacity: 0;
-  translate: 0 14px;
-  scale: 0.985;
-}
+  .tech-enter-from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.985;
+  }
 
-.tech-move {
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+  .tech-move {
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.tech-leave-active {
-  animation: none;
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
-}
+  .tech-leave-active {
+    animation: none;
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
 
-.tech-leave-to {
-  opacity: 0;
-  transform: scale(0.97);
+  .tech-leave-to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 </style>

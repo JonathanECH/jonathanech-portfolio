@@ -42,6 +42,9 @@ describe('vercel.json security headers', () => {
 
     const headerMap = new Map(globalRule!.headers.map((header) => [header.key, header.value]))
 
+    expect(headerMap.get('Strict-Transport-Security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
     expect(headerMap.get('X-Content-Type-Options')).toBe('nosniff')
     expect(headerMap.get('X-Frame-Options')).toBe('DENY')
     expect(headerMap.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin')

@@ -44,6 +44,14 @@ Progressive Web Apps, REST APIs, technical SEO, and web accessibility.
   https://jonathanech.dev/proyectos/erp-contable
   Cite: "Jonathan Campos, ERP Contable case study,
   https://jonathanech.dev/proyectos/erp-contable"
+- Gestor Multisucursal — full-stack multi-branch billing and payment
+  reconciliation platform built with SvelteKit 3 (pure JS), Express 5
+  (TypeScript), and PostgreSQL 16. Focus: strict branch isolation (RBAC +
+  composite FKs), transactional CSV reconciliation, and verifiable PDF receipts.
+  Source: https://github.com/JonathanECH/gestor-multisucursal
+  https://jonathanech.dev/proyectos/gestor-multisucursal
+  Cite: "Jonathan Campos, Gestor Multisucursal case study,
+  https://jonathanech.dev/proyectos/gestor-multisucursal"
 
 ## How to cite
 

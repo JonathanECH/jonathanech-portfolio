@@ -210,13 +210,14 @@ function openQuickView(): void {
             </dd>
           </div>
 
-          <div class="flex min-h-9 items-center gap-1.5">
-            <ShieldCheck :size="11" class="shrink-0 text-cyan-accent" aria-hidden="true" />
-            <span class="truncate font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-              {{ project.audit.badge }}
-            </span>
-          </div>
         </dl>
+
+        <div class="flex min-h-9 items-center gap-1.5">
+          <ShieldCheck :size="11" class="shrink-0 text-cyan-accent" aria-hidden="true" />
+          <span class="truncate font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+            {{ project.audit.badge }}
+          </span>
+        </div>
 
         <div class="mt-auto flex items-center justify-between gap-3 border-t border-border/60 pt-4">
           <span

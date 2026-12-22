@@ -227,16 +227,18 @@ function handleNativeClose(): void {
   }
 }
 
-.modal-enter-active,
-.modal-leave-active {
-  transition:
-    opacity 200ms ease,
-    transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .modal-enter-active,
+  .modal-leave-active {
+    transition:
+      opacity 200ms ease,
+      transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-  transform: translateY(16px) scale(0.985);
+  .modal-enter-from,
+  .modal-leave-to {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
 }
 </style>

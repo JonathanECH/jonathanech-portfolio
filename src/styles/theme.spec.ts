@@ -93,6 +93,7 @@ describe('christmas theme tokens', () => {
       'spotlight-core',
       'spotlight-mid',
       'razetti-accent',
+      'multisucursal-accent',
     ]
 
     for (const name of names) {
@@ -127,6 +128,7 @@ describe('christmas theme tokens', () => {
         'muted',
         'accent',
         'festive-accent',
+        'multisucursal-accent',
       ]) {
         expect(
           contrastRatio(token(foreground), background),
@@ -182,6 +184,7 @@ describe('christmas theme tokens', () => {
       'spotlight-core',
       'spotlight-mid',
       'razetti-accent',
+      'multisucursal-accent',
     ]) {
       expect(lightToken(name), `light christmas ${name}`).not.toBe('')
     }
@@ -199,6 +202,7 @@ describe('christmas theme tokens', () => {
         'accent',
         'festive-accent',
         'razetti-accent',
+        'multisucursal-accent',
       ]) {
         expect(
           contrastRatio(lightToken(foreground), background),

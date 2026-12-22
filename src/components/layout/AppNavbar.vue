@@ -133,8 +133,8 @@ onUnmounted(() => {
           />
           {{ link.label }}
           <span
-            class="absolute -bottom-0.5 left-0 h-px bg-cyan-accent/60 interactive-transition"
-            :class="isActive(link.section) ? 'w-full opacity-100' : 'w-0 opacity-0'"
+            class="absolute -bottom-0.5 left-0 h-px w-full origin-left bg-cyan-accent/60 interactive-transition"
+            :class="isActive(link.section) ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'"
           />
         </RouterLink>
       </nav>
@@ -164,10 +164,10 @@ onUnmounted(() => {
         >
           <Transition
             mode="out-in"
-            enter-active-class="transition duration-200 ease-out"
+            enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
             enter-from-class="transform scale-90 opacity-0"
             enter-to-class="transform scale-100 opacity-100"
-            leave-active-class="transition duration-150 ease-out"
+            leave-active-class="transition duration-150 ease-out motion-reduce:transition-none"
             leave-from-class="transform scale-100 opacity-100"
             leave-to-class="transform scale-90 opacity-0"
           >
@@ -214,10 +214,10 @@ onUnmounted(() => {
     <!-- Backdrop for mobile menu -->
     <Teleport to="body">
       <Transition
-        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
         enter-from-class="opacity-0"
         enter-to-class="opacity-100"
-        leave-active-class="transition-opacity duration-150 ease-out"
+        leave-active-class="transition-opacity duration-150 ease-out motion-reduce:transition-none"
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
@@ -233,16 +233,18 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.menu-enter-active,
-.menu-leave-active {
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-enter-active,
+  .menu-leave-active {
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out);
+  }
 
-.menu-enter-from,
-.menu-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
+  .menu-enter-from,
+  .menu-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 </style>

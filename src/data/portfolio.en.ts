@@ -552,6 +552,143 @@ const projects: readonly Project[] = [
       },
     ],
   },
+  {
+    slug: 'gestor-multisucursal',
+    name: 'Gestor Multisucursal',
+    sector: 'PAYMENTS & BILLING',
+    title: 'MULTI-BRANCH',
+    titleHighlight: 'MANAGER',
+    year: '2026',
+    updatedAt: '2026-12-21',
+    status: 'IN DEVELOPMENT',
+    summary:
+      'Full-stack platform for multi-branch service billing, USD/EUR exchange rates, CSV bank reconciliation and verifiable PDF receipts.',
+    metaDescription:
+      'Multi-branch billing, USD/EUR exchange rates, transactional CSV reconciliation and PDF receipts with RBAC and PostgreSQL.',
+    problem:
+      'Operating multiple branches without strict data isolation or traceable bank reconciliation exposes teams to cross-branch leaks, stale exchange rates and duplicate approvals.',
+    techTags: ['SvelteKit', 'Svelte 5', 'Express 5', 'TypeScript', 'PostgreSQL', 'Docker'],
+    role: 'Full-Stack Developer (Frontend, Backend & Database)',
+    client: 'Independent project',
+    duration: 'December 2026',
+    stackKey: 'SvelteKit • Express 5 • PostgreSQL',
+    links: {
+      repo: 'https://github.com/JonathanECH/gestor-multisucursal',
+    },
+    liveHost: 'github.com/JonathanECH/gestor-multisucursal',
+    accent: 'var(--ech-multisucursal-accent)',
+    galleryDescription:
+      'Real desktop and mobile workflows: authentication, overview with active exchange rates, branch management and CSV bank reconciliation.',
+    gallery: [
+      {
+        id: 'admin',
+        title: 'Overview & Active Exchange Rates',
+        caption:
+          'Branch KPIs, USD/EUR rates with quick manual adjustment and access to the immutable rate history.',
+        path: 'admin',
+        badges: ['KPIs', 'USD/EUR Rates', 'Sync'],
+        image: '/projects/gestor-multisucursal/admin-gestor-multisucursal.webp',
+        alt: 'Multi-branch manager overview dashboard showing KPIs and active USD and EUR rates',
+      },
+      {
+        id: 'branches',
+        title: 'Branch Management & Security',
+        caption:
+          'Branch CRUD with search, status filters and superadmin password confirmation for critical updates.',
+        path: 'admin/sucursales',
+        badges: ['RBAC', 'Isolation', 'Confirmation'],
+        image: '/projects/gestor-multisucursal/sucursales-gestor-multisucursal.webp',
+        alt: 'Branch management table with status filters and password-protected actions',
+      },
+      {
+        id: 'reconciliation',
+        title: 'CSV Bank Reconciliation',
+        caption:
+          'Drag-and-drop CSV upload (up to 5 MB), discrepancy preview and transactional approval using a signed token.',
+        path: 'sucursal/conciliacion',
+        badges: ['CSV', 'Transactions', 'Audit'],
+        image: '/projects/gestor-multisucursal/conciliacion-gestor-multisucursal.webp',
+        alt: 'Bank reconciliation view with CSV dropzone and pending payments table',
+      },
+      {
+        id: 'login',
+        title: 'Encrypted Access & httpOnly Session',
+        caption:
+          'Unified login screen featuring a verified rate preview card and httpOnly cookie session protection.',
+        path: 'login',
+        badges: ['Auth', 'httpOnly', 'RBAC'],
+        image: '/projects/gestor-multisucursal/login-gestor-multisucursal.webp',
+        alt: 'Multi-branch manager login screen with brand overview side panel',
+      },
+      {
+        id: 'mobile',
+        title: 'Hybrid Mobile Navigation',
+        caption:
+          'Compact top bar, ergonomic bottom tab bar and slide-up More sheet with safe-area padding and light/dark theme.',
+        path: 'admin (mobile)',
+        badges: ['Mobile-First', 'Bottom Sheet', 'WCAG AA'],
+        image: '/projects/gestor-multisucursal/mobile-gestor-multisucursal.webp',
+        alt: 'Mobile dashboard layout with compact top bar, bottom tab bar and rate summary',
+      },
+    ],
+    challenge: {
+      intro:
+        'Multi-branch operations must strictly isolate clients, services, invoices and payments per location while preventing external API outages or tampered CSV files from corrupting balances.',
+      findings: [
+        'Cross-branch data leak risk whenever branchId is trusted from the client or solely from JWT claims without database revalidation.',
+        'Binary floating-point rounding drift and mutable exchange rates that could alter historical payment records.',
+        'CSV batch approvals vulnerable to client tampering without a server-signed preview token.',
+      ],
+    },
+    audit: {
+      diagnosis:
+        'A typical multi-branch setup trusts client-sent branch filters, lacks real JWT revocation and risks cent-level rounding errors when converting currencies or reconciling batches.',
+      resolution:
+        'Implemented backend-enforced branchScope with composite PostgreSQL foreign keys, httpOnly JWTs with token_version revocation, exact NUMERIC rounding and transactional CSV batch approvals via signed preview tokens with manual rate fallback.',
+      badge: 'VERIFIED ISOLATION & SECURITY',
+    },
+    modules: [
+      {
+        code: 'MOD-A',
+        title: 'Reactivity',
+        subtitle: 'SvelteKit 3 & Svelte 5 (Runes) in Pure JS',
+        description:
+          'BFF powered by Form Actions, Fade & Lift transitions, zero-FOUC light/dark/system theming and native-like mobile navigation.',
+        points: [
+          'Server hooks with role guards and CSP headers',
+          'Hybrid bottom bar and accessible Bottom Sheet',
+          'Self-hosted fonts and WCAG AA contrast',
+        ],
+        icon: 'reactivity',
+      },
+      {
+        code: 'MOD-B',
+        title: 'Global State',
+        subtitle: 'Security, RBAC & Reconciliation Flows',
+        description:
+          'Layered Express 5 + TypeScript API with Zod 4 validation, rate limiting and strict role and branch scoping.',
+        points: [
+          'httpOnly JWT with token_version revocation',
+          'Signed token between CSV preview and approve',
+          'Automatic manual fallback when rate API fails',
+        ],
+        icon: 'state',
+      },
+      {
+        code: 'MOD-C',
+        title: 'Persistence',
+        subtitle: 'PostgreSQL 16 ACID & PDF Receipts',
+        description:
+          'Relational schema with composite foreign keys, immutable rate snapshots and SQL transactions for batch approvals.',
+        points: [
+          'Exact monetary rounding with NUMERIC(18,2)',
+          'FOR UPDATE locking and atomic batch rollback',
+          'Verifiable PDF receipts via pdfkit',
+        ],
+        icon: 'database',
+      },
+    ],
+  },
 ]
 
 const profile: Profile = {
