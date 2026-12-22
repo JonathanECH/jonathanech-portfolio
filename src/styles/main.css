@@ -86,6 +86,7 @@
   --ech-spotlight-mid: rgba(0, 210, 255, 0.04);
   /* Project accent: bright teal reads on dark surfaces. */
   --ech-razetti-accent: #5eead4;
+  --ech-multisucursal-accent: #2dd4bf;
 }
 
 .light {
@@ -127,6 +128,7 @@
   --ech-spotlight-mid: rgba(16, 154, 182, 0.04);
   /* Project accent: deep teal keeps small text above 4.5:1 on light surfaces. */
   --ech-razetti-accent: #0f766e;
+  --ech-multisucursal-accent: #0f525e;
 }
 
 /*
@@ -179,6 +181,7 @@
   --ech-spotlight-mid: rgba(217, 56, 72, 0.035);
   /* Project accent: pale gold keeps small text above 4.5:1 on christmas cards. */
   --ech-razetti-accent: #fbd98a;
+  --ech-multisucursal-accent: #7dd3c8;
 }
 
 [data-theme='christmas'].light {
@@ -225,6 +228,7 @@
   --ech-spotlight-mid: rgba(14, 98, 69, 0.04);
   /* Project accent: noble fir keeps small text above 4.5:1 on winter ivory cards. */
   --ech-razetti-accent: #0e6245;
+  --ech-multisucursal-accent: #0f525e;
 }
 
 /* Decorations ship in the SSG HTML; CSS alone toggles them, so no CLS or hydration diff. */

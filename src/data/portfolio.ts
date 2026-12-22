@@ -763,6 +763,143 @@ export const projects: readonly Project[] = [
       },
     ],
   },
+  {
+    slug: 'gestor-multisucursal',
+    name: 'Gestor Multisucursal',
+    sector: 'PAYMENTS & BILLING',
+    title: 'GESTOR',
+    titleHighlight: 'MULTISUCURSAL',
+    year: '2026',
+    updatedAt: '2026-12-21',
+    status: 'EN DESARROLLO',
+    summary:
+      'Plataforma full-stack para gestión multisucursal de servicios, tasas de cambio USD/EUR, facturación, conciliación bancaria por CSV y recibos PDF verificables.',
+    metaDescription:
+      'Gestión multisucursal de servicios, tasas USD/EUR, conciliación CSV transaccional y recibos PDF con RBAC y PostgreSQL.',
+    problem:
+      'Operar múltiples sucursales sin aislamiento estricto de datos ni conciliación bancaria trazable expone a fugas entre sedes, cobros con tasas desactualizadas y aprobaciones duplicadas.',
+    techTags: ['SvelteKit', 'Svelte 5', 'Express 5', 'TypeScript', 'PostgreSQL', 'Docker'],
+    role: 'Desarrollador Full-Stack (Frontend, Backend & Base de Datos)',
+    client: 'Proyecto independiente',
+    duration: 'Diciembre 2026',
+    stackKey: 'SvelteKit • Express 5 • PostgreSQL',
+    links: {
+      repo: 'https://github.com/JonathanECH/gestor-multisucursal',
+    },
+    liveHost: 'github.com/JonathanECH/gestor-multisucursal',
+    accent: 'var(--ech-multisucursal-accent)',
+    galleryDescription:
+      'Flujos reales del sistema en escritorio y móvil: autenticación, resumen con tasas vigentes, gestión de sucursales y conciliación bancaria por CSV.',
+    gallery: [
+      {
+        id: 'admin',
+        title: 'Resumen General & Tasas Vigentes',
+        caption:
+          'KPIs operativos por sede, cotizaciones USD/EUR con actualización rápida y acceso al historial inmutable de tasas.',
+        path: 'admin',
+        badges: ['KPIs', 'Tasas USD/EUR', 'Sincronización'],
+        image: '/projects/gestor-multisucursal/admin-gestor-multisucursal.webp',
+        alt: 'Panel de resumen general del Gestor Multisucursal con KPIs y tasas vigentes USD y EUR',
+      },
+      {
+        id: 'branches',
+        title: 'Gestión de Sucursales & Seguridad',
+        caption:
+          'CRUD de sedes con buscador, filtros por estado y confirmación mediante contraseña de superadmin para cambios críticos.',
+        path: 'admin/sucursales',
+        badges: ['RBAC', 'Aislamiento', 'Confirmación'],
+        image: '/projects/gestor-multisucursal/surcusales-gestor-multisucursal.webp',
+        alt: 'Listado y administración de sucursales con filtros de estado y acciones protegidas',
+      },
+      {
+        id: 'reconciliation',
+        title: 'Conciliación Bancaria CSV',
+        caption:
+          'Zona drag & drop para extractos CSV (hasta 5 MB), previsualización de discrepancias y aprobación transaccional con token firmado.',
+        path: 'sucursal/conciliacion',
+        badges: ['CSV', 'Transacciones', 'Auditoría'],
+        image: '/projects/gestor-multisucursal/conciliacion-gestor-multisucursal.webp',
+        alt: 'Vista de conciliación bancaria con dropzone CSV y tabla de pagos pendientes',
+      },
+      {
+        id: 'login',
+        title: 'Acceso Cifrado & Sesión httpOnly',
+        caption:
+          'Pantalla de inicio de sesión unificada con vista previa de tasas oficiales y protección de sesión mediante cookie httpOnly.',
+        path: 'login',
+        badges: ['Auth', 'httpOnly', 'RBAC'],
+        image: '/projects/gestor-multisucursal/login-gestor-multisucursal.webp',
+        alt: 'Pantalla de inicio de sesión del Gestor Multisucursal con panel informativo lateral',
+      },
+      {
+        id: 'mobile',
+        title: 'Navegación Móvil Híbrida',
+        caption:
+          'Top Bar compacta, Bottom Tab Bar ergonómica y panel deslizable Más con áreas seguras y modo claro/oscuro.',
+        path: 'admin (móvil)',
+        badges: ['Mobile-First', 'Bottom Sheet', 'WCAG AA'],
+        image: '/projects/gestor-multisucursal/mobile-gestor-multisucursal.webp',
+        alt: 'Vista móvil del panel con barra superior compacta, barra inferior y resumen de tasas',
+      },
+    ],
+    challenge: {
+      intro:
+        'Las operaciones multisucursal requieren aislar estrictamente clientes, servicios, facturas y pagos por sede, además de evitar que una API externa caída o un archivo CSV manipulado comprometan la contabilidad.',
+      findings: [
+        'Riesgo de fuga entre sucursales si el alcance (branchId) se confía al cliente o solo al JWT sin revalidación en base de datos.',
+        'Cálculos monetarios en punto flotante binario y tasas mutables que alteraban registros históricos de pagos.',
+        'Aprobación de extractos CSV vulnerable a manipulación en navegador si no existe un token de vista previa firmado por el servidor.',
+      ],
+    },
+    audit: {
+      diagnosis:
+        'Un modelo multisucursal estándar suele confiar en parámetros del cliente para filtrar sedes, carecer de revocación real de sesiones JWT y permitir desfases de centavos al convertir monedas o conciliar lotes.',
+      resolution:
+        'Se implementó branchScope verificado en backend con FKs compuestas en PostgreSQL, JWT httpOnly con revocación por token_version, redondeo monetario exacto en NUMERIC y aprobación transaccional de lotes CSV mediante token firmado con fallback manual de tasas.',
+      badge: 'AISLAMIENTO & SEGURIDAD VERIFICADOS',
+    },
+    modules: [
+      {
+        code: 'MOD-A',
+        title: 'Reactividad',
+        subtitle: 'SvelteKit 3 & Svelte 5 (Runes) en JS Puro',
+        description:
+          'BFF con Form Actions, transiciones Fade & Lift, modo claro/oscuro/sistema sin FOUC y navegación móvil nativa.',
+        points: [
+          'Hooks de servidor con protección por rol y CSP',
+          'Bottom Bar híbrida + Bottom Sheet accesible',
+          'Fuentes auto-alojadas y contraste WCAG AA',
+        ],
+        icon: 'reactivity',
+      },
+      {
+        code: 'MOD-B',
+        title: 'Estado Global',
+        subtitle: 'Seguridad, RBAC & Flujos de Conciliación',
+        description:
+          'Express 5 + TypeScript por capas con validación Zod 4, rate limiting y control estricto por rol y sucursal.',
+        points: [
+          'JWT httpOnly con revocación vía token_version',
+          'Token firmado entre preview y approve de CSV',
+          'Respaldo manual ante fallos de API de tasas',
+        ],
+        icon: 'state',
+      },
+      {
+        code: 'MOD-C',
+        title: 'Persistencia',
+        subtitle: 'PostgreSQL 16 ACID & Recibos PDF',
+        description:
+          'Esquema relacional con FKs compuestas, historial inmutable de tasas y transacciones SQL en conciliación.',
+        points: [
+          'Redondeo monetario exacto con NUMERIC(18,2)',
+          'Bloqueo FOR UPDATE y rollback atómico de lotes',
+          'Recibos PDF verificables con pdfkit',
+        ],
+        icon: 'database',
+      },
+    ],
+  },
 ]
 
 export const profile: Profile = {

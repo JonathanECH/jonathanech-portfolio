@@ -26,8 +26,8 @@ describe('portfolio data integrity', () => {
   })
 
   it('defines unique projects with complete case-study content', () => {
-    expect(projects).toHaveLength(4)
-    expect(new Set(projects.map((project) => project.slug)).size).toBe(4)
+    expect(projects).toHaveLength(5)
+    expect(new Set(projects.map((project) => project.slug)).size).toBe(5)
 
     for (const project of projects) {
       expect(project.galleryDescription.trim().length).toBeGreaterThan(0)
@@ -274,7 +274,7 @@ describe('usePortfolioData', () => {
     expect(getProjectBySlug('tilyshop-inventory')?.name).toBe('TilyShop Inventory')
 
     const first = getProjectNeighbors('tilyshop-inventory')
-    expect(first.previous?.slug).toBe('erp-contable')
+    expect(first.previous?.slug).toBe('gestor-multisucursal')
     expect(first.next?.slug).toBe('clima-vue')
 
     const clima = getProjectNeighbors('clima-vue')
@@ -283,7 +283,7 @@ describe('usePortfolioData', () => {
 
     const last = getProjectNeighbors('erp-contable')
     expect(last.previous?.slug).toBe('gestion-medica')
-    expect(last.next?.slug).toBe('tilyshop-inventory')
+    expect(last.next?.slug).toBe('gestor-multisucursal')
   })
 
   it('returns no neighbours for an unknown slug', () => {
