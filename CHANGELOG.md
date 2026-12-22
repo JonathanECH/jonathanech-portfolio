@@ -7,6 +7,8 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-21
+
 ### Added
 
 - **Caso de estudio Gestor Multisucursal y tarjetas OG (`public/projects/`):**
