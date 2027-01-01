@@ -18,6 +18,7 @@ const HTML_CACHE_CONTROL = 'private, no-cache'
 const THEME_COOKIE_MAX_AGE = 31536000
 const MAX_THEME_BODY_BYTES = 512
 const MAX_INSIGHTS_BODY_BYTES = 32 * 1024
+const UPSTREAM_TIMEOUT_MS = 10_000
 
 const BASE_SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
@@ -83,8 +84,12 @@ export async function themeTokenMatches(provided: string, expected: string): Pro
 }
 
 async function readTheme(env: Env): Promise<Theme> {
-  const stored = await env.THEME_STATE.get(THEME_KEY)
-  return isTheme(stored) ? stored : 'default'
+  try {
+    const stored = await env.THEME_STATE.get(THEME_KEY)
+    return isTheme(stored) ? stored : 'default'
+  } catch {
+    return 'default'
+  }
 }
 
 function withThemeCookie(
@@ -200,7 +205,15 @@ async function proxy(request: Request, env: Env): Promise<Response> {
     redirect: 'manual',
   })
 
-  return fetch(upstream)
+  try {
+    return await fetch(upstream, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) })
+  } catch (error) {
+    const isTimeout = error instanceof Error && error.name === 'TimeoutError'
+    return invalidThemeResponse(
+      isTimeout ? 504 : 502,
+      isTimeout ? 'Gateway Timeout' : 'Bad Gateway',
+    )
+  }
 }
 
 function invalidThemeResponse(status: number, message: string): Response {
@@ -248,18 +261,12 @@ async function handleThemeUpdate(request: Request, env: Env): Promise<Response> 
     return unauthorizedResponse()
   }
 
-  const contentLengthHeader = request.headers.get('content-length')
-  if (contentLengthHeader !== null) {
-    const contentLength = Number(contentLengthHeader)
-    if (Number.isFinite(contentLength) && contentLength > MAX_THEME_BODY_BYTES) {
-      return invalidThemeResponse(413, 'Payload too large')
-    }
-  }
-
-  const rawBody = await request.text()
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_THEME_BODY_BYTES) {
+  const bodyResult = await readBoundedBody(request, MAX_THEME_BODY_BYTES)
+  if (!bodyResult.ok) {
     return invalidThemeResponse(413, 'Payload too large')
   }
+
+  const rawBody = new TextDecoder().decode(bodyResult.body)
 
   let payload: unknown
   try {
