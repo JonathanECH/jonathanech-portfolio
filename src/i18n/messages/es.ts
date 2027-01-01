@@ -30,7 +30,7 @@ export const esMessages = {
 
   'hero.available': 'Disponible para proyectos',
   'hero.intro':
-    'Construyo interfaces web escalables, reactivas y optimizadas. Especializado en el ecosistema Vue, audito la lógica de negocio antes de escribir código para garantizar sistemas que no fallan en silencio.',
+    'Construyo interfaces web escalables, reactivas y optimizadas con facilidad para adaptarme a cualquier tecnología o framework. Audito la lógica de negocio antes de escribir código para garantizar sistemas que no fallan en silencio.',
   'hero.explore': 'Explorar proyectos',
   'hero.metrics': 'System metrics // verified',
   'hero.scroll': 'Scroll // Stack',
@@ -183,12 +183,12 @@ export const esMessages = {
   'notFound.routeAbout': 'Sobre Mí',
   'notFound.routeContact': 'Contacto Directo',
 
-  'meta.homeTitle': 'Jonathan Campos — Desarrollador Web Frontend (Vue 3)',
+  'meta.homeTitle': 'Jonathan Campos — Desarrollador Web Frontend',
   'meta.notFoundTitle': '404 — Jonathan Campos',
   'meta.projectTitle': '{name} — Caso de estudio | Jonathan Campos',
   'meta.projectNotFoundTitle': 'Caso de estudio no encontrado — Jonathan Campos',
   'meta.notFoundDescription':
     'La ruta solicitada no existe en jonathanech.dev. Explora el portafolio de Jonathan Campos para ver los casos de estudio disponibles.',
   'meta.description':
-    'Jonathan Campos es desarrollador frontend especializado en Vue 3, TypeScript y accesibilidad. Casos reales en Barquisimeto y remoto.',
+    'Jonathan Campos es desarrollador frontend enfocado en interfaces escalables, TypeScript y accesibilidad. Casos reales en Barquisimeto y remoto.',
 } as const

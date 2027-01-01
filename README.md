@@ -34,10 +34,10 @@ Portafolio profesional de ingeniería frontend, generado estáticamente con **Vi
 
 ## Perfil y objetivos
 
-Jonathan Campos es un **Frontend Web Developer** especializado en **Vue 3, Tailwind CSS y TypeScript**, con base en **Barquisimeto, Venezuela (UTC-4)**. Diseña y construye interfaces reactivas, accesibles y de alto rendimiento con arquitectura modular y tipado estricto.
+Jonathan Campos es un **Frontend Web Developer** con base en **Barquisimeto, Venezuela (UTC-4)**. Diseña y construye interfaces reactivas, accesibles y de alto rendimiento con arquitectura modular, tipado estricto y capacidad para adaptarse rápidamente a cualquier herramienta o framework.
 
 - **Rol:** Frontend Web Developer / Frontend Engineer.
-- **Especialidades:** Arquitectura de componentes en Vue 3, gestión de estado con Pinia, optimización de rendimiento en cliente, PWA offline-first, accesibilidad web y SEO técnico.
+- **Especialidades:** Arquitectura modular de componentes, gestión de estado, optimización de rendimiento en cliente, PWA offline-first, accesibilidad web y SEO técnico.
 - **Objetivo:** Colaborar con equipos de producto e ingeniería de todo el mundo, entregando interfaces frontend medibles, accesibles y listas para producción; abierto a procesos de selección y entrevistas técnicas.
 - **Idiomas:** Español (nativo) e inglés técnico/profesional.
 
