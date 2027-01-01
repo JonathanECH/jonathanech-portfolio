@@ -460,4 +460,58 @@ describe('theme worker', () => {
     expect(await themeTokenMatches(ADMIN_TOKEN, ADMIN_TOKEN)).toBe(true)
     expect(digest).toHaveBeenCalledTimes(2)
   })
+
+  it('falls back to the default theme when KV read throws', async () => {
+    const { env, get } = createEnv('christmas')
+    get.mockRejectedValueOnce(new Error('KV unavailable'))
+
+    const response = await worker.fetch(new Request('https://worker.test/'), env, CONTEXT)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('set-cookie')).toBe(
+      'ech_theme=default; Path=/; Max-Age=31536000; SameSite=Lax; Secure',
+    )
+    expect(get).toHaveBeenCalledWith('theme')
+  })
+
+  it('returns 502 Bad Gateway with security headers when upstream fetch fails', async () => {
+    originFetch.mockRejectedValueOnce(new Error('network failure'))
+    const { env } = createEnv('default')
+
+    const response = await worker.fetch(new Request('https://worker.test/'), env, CONTEXT)
+
+    expect(response.status).toBe(502)
+    expect(await response.text()).toBe('Bad Gateway')
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(response.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+  })
+
+  it('returns 504 Gateway Timeout with security headers when upstream fetch times out', async () => {
+    const timeoutError = new Error('The operation timed out')
+    timeoutError.name = 'TimeoutError'
+    originFetch.mockRejectedValueOnce(timeoutError)
+    const { env } = createEnv('default')
+
+    const response = await worker.fetch(new Request('https://worker.test/'), env, CONTEXT)
+
+    expect(response.status).toBe(504)
+    expect(await response.text()).toBe('Gateway Timeout')
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff')
+    expect(response.headers.get('strict-transport-security')).toBe(
+      'max-age=63072000; includeSubDomains; preload',
+    )
+  })
+
+  it('passes an AbortSignal to upstream fetch', async () => {
+    const { env } = createEnv('default')
+
+    await worker.fetch(new Request('https://worker.test/'), env, CONTEXT)
+
+    const init = originFetch.mock.calls[0]?.[1] as RequestInit | undefined
+    expect(init?.signal).toBeInstanceOf(AbortSignal)
+  })
 })
