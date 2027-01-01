@@ -50,8 +50,8 @@ export function siteName(locale: ResolvedLocale): string {
 
 export function defaultOgImageAlt(locale: ResolvedLocale): string {
   return locale === 'es'
-    ? 'Jonathan Campos — Desarrollador Web Frontend especializado en Vue 3, Tailwind CSS y TypeScript'
-    : 'Jonathan Campos — Frontend Web Developer specializing in Vue 3, Tailwind CSS and TypeScript'
+    ? 'Jonathan Campos — Desarrollador Web Frontend enfocado en arquitectura, rendimiento y accesibilidad'
+    : 'Jonathan Campos — Frontend Web Developer focused on architecture, performance and accessibility'
 }
 
 /**
@@ -65,12 +65,12 @@ export const HOME_SOCIAL_COPY: Readonly<
   es: {
     title: 'Jonathan Campos — Desarrollador Web Frontend',
     description:
-      'Portafolio profesional. Especialista en Vue 3, Tailwind CSS y TypeScript.',
+      'Portafolio profesional. Interfaces web escalables, arquitectura frontend, rendimiento y accesibilidad.',
   },
   en: {
     title: 'Jonathan Campos — Frontend Web Developer',
     description:
-      'Professional portfolio. Specializing in Vue 3, Tailwind CSS and TypeScript.',
+      'Professional portfolio. Scalable web interfaces, frontend architecture, performance and accessibility.',
   },
 }
 

@@ -32,7 +32,7 @@ export const enMessages = {
 
   'hero.available': 'Available for projects',
   'hero.intro':
-    'I build scalable, reactive and optimized web interfaces. Specialized in the Vue ecosystem, I audit business logic before writing code to guarantee systems that do not fail silently.',
+    'I build scalable, reactive and optimized web interfaces and quickly adapt to any technology or framework. I audit business logic before writing code to guarantee systems that do not fail silently.',
   'hero.explore': 'Explore projects',
   'hero.metrics': 'System metrics // verified',
   'hero.scroll': 'Scroll // Stack',
@@ -185,12 +185,12 @@ export const enMessages = {
   'notFound.routeAbout': 'About Me',
   'notFound.routeContact': 'Direct Contact',
 
-  'meta.homeTitle': 'Jonathan Campos — Frontend Web Developer (Vue 3)',
+  'meta.homeTitle': 'Jonathan Campos — Frontend Web Developer',
   'meta.notFoundTitle': '404 — Jonathan Campos',
   'meta.projectTitle': '{name} — Case Study | Jonathan Campos',
   'meta.projectNotFoundTitle': 'Case study not found — Jonathan Campos',
   'meta.notFoundDescription':
     'The requested route does not exist on jonathanech.dev. Explore Jonathan Campos portfolio to browse the available case studies.',
   'meta.description':
-    'Jonathan Campos is a frontend developer specialized in Vue 3, TypeScript and accessibility. Real case studies, remote or on-site.',
+    'Jonathan Campos is a frontend developer focused on scalable interfaces, TypeScript and accessibility. Real case studies, remote or on-site.',
 } satisfies UiMessages

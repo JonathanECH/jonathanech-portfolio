@@ -697,7 +697,7 @@ const profile: Profile = {
   headline: ['WEB DEVELOPER', 'FRONTEND ENGINEER'],
   location: 'Barquisimeto, Venezuela (UTC-4)',
   education: 'Associate Degree in Computer Science (TSU Informática • IUTEPAL)',
-  bio: 'Frontend Web Developer specializing in Vue 3, Tailwind CSS, and TypeScript, based in Barquisimeto, Venezuela (UTC-4). I design and build reactive, accessible, high-performance interfaces with modular architecture and strict typing. I collaborate with remote and international teams, delivering measurable, well-documented, production-ready solutions.',
+  bio: 'Frontend Web Developer based in Barquisimeto, Venezuela (UTC-4). I design and build reactive, accessible, high-performance interfaces with modular architecture, strict typing, and the adaptability to learn and work with any tool or framework a project calls for. I collaborate with remote and international teams, delivering measurable, well-documented, production-ready solutions.',
   bioAi:
     'I use Artificial Intelligence as a productivity multiplier: auditing accessibility, validating edge cases, documenting technical decisions and accelerating the delivery of measurable interfaces.',
   philosophyPath: '~/profile/philosophy.md',

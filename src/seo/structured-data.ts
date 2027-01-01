@@ -81,8 +81,8 @@ export function buildPersonJsonLd(profile: Profile, locale: ResolvedLocale): Jso
       },
       skills: localized(
         locale,
-        'Vue 3, TypeScript, Tailwind CSS, arquitectura frontend y accesibilidad web',
-        'Vue 3, TypeScript, Tailwind CSS, frontend architecture and web accessibility',
+        'Arquitectura frontend, interfaces web escalables, TypeScript, accesibilidad y rendimiento',
+        'Frontend architecture, scalable web interfaces, TypeScript, accessibility and performance',
       ),
     },
   }
@@ -97,8 +97,8 @@ export function buildWebSiteJsonLd(locale: ResolvedLocale): JsonLdNode {
     url: SITE_URL,
     description: localized(
       locale,
-      'Portafolio profesional de Jonathan Campos, desarrollador web frontend especializado en Vue 3, Tailwind CSS y TypeScript.',
-      'Professional portfolio of Jonathan Campos, frontend web developer specializing in Vue 3, Tailwind CSS and TypeScript.',
+      'Portafolio profesional de Jonathan Campos, desarrollador web frontend enfocado en interfaces escalables, rendimiento y accesibilidad.',
+      'Professional portfolio of Jonathan Campos, frontend web developer focused on scalable interfaces, performance and accessibility.',
     ),
     inLanguage: locale === 'es' ? 'es-VE' : 'en',
     author: { '@id': PERSON_ID },
