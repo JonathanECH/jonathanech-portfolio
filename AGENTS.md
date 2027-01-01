@@ -14,6 +14,7 @@
 - Integra la rama en `main` mediante merge o pull request; nunca con commits directos.
 - Antes de commitear o integrar cambios de código, ejecuta `pnpm verify` y confirma que typecheck, tests y build pasan.
 - No subas cambios de código sin verificar y sin haber revisado `git status`.
+- Después de completar e integrar un cambio, pregunta siempre al usuario si desea actualizar la versión (`package.json`, `CHANGELOG.md`) y crear/subir el tag de release correspondiente siguiendo Semantic Versioning.
 
 ## Mentoría de diseño UI, movimiento y arquitectura frontend
 

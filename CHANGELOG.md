@@ -7,6 +7,27 @@ proyecto adopta [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.7.1] - 2027-01-01
+
+### Fixed
+
+- **Hardening del Cloudflare Worker (`worker/src/index.ts`, `worker/src/index.spec.ts`):**
+  - Añadido timeout de `10 s` (`AbortSignal.timeout`) y manejo de errores en `fetch(upstream)` devolviendo `502 Bad Gateway` / `504 Gateway Timeout` con cabeceras de seguridad y `Cache-Control: no-store`.
+  - Reutilizado `readBoundedBody` (límite streaming de `512 B`) en `handleThemeUpdate()` en lugar de `request.text()`.
+  - Envuelto `env.THEME_STATE.get()` en `try/catch` dentro de `readTheme()` para degradar a `'default'` ante fallos temporales de KV.
+  - Añadidas 4 pruebas unitarias cubriendo fallback de KV, `502`, `504` y propagación de `AbortSignal`.
+
+### Changed
+
+- **Posicionamiento general de Desarrollador Frontend (`index.html`, `src/seo/`, `src/i18n/`, `src/data/`, `public/llms.txt`, `README.md`):**
+  - Actualizadas las etiquetas meta, Open Graph, Twitter Card, datos estructurados (JSON-LD), `hero.intro`, `profile.bio`, `llms.txt` y `README.md` (ES/EN) para destacar un perfil Frontend adaptable a cualquier herramienta o framework sin encasillarlo únicamente en Vue 3.
+
+### Chore
+
+- Añadido `.gitattributes` (`* text=auto eol=lf`) para normalizar finales de línea entre Windows y Linux.
+- Actualizadas dependencias menores/parche en la raíz y en `/worker` vía Dependabot.
+- Documentada en `AGENTS.md` la regla de preguntar tras cada cambio si se deben actualizar la versión y los tags.
+
 ## [1.7.0] - 2026-12-21
 
 ### Added
